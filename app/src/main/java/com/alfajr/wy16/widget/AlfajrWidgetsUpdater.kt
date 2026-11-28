@@ -173,8 +173,7 @@ object AlfajrWidgetsUpdater {
                     views.setViewVisibility(R.id.tv_main_date, View.VISIBLE)
                     views.setTextViewText(R.id.tv_main_date, "متابعة القرآن")
                     views.setViewVisibility(R.id.tv_center_big, View.VISIBLE)
-                    views.setTextViewText(R.id.tv_center_big, "سورة ${OfflineQuranSurahs.nameAt(settings.quranSurahIndex)}
-آية ${settings.quranAyahNumber}")
+                    views.setTextViewText(R.id.tv_center_big, "سورة ${OfflineQuranSurahs.nameAt(settings.quranSurahIndex)} - آية ${settings.quranAyahNumber}")
                     views.setTextViewTextSize(R.id.tv_center_big, TypedValue.COMPLEX_UNIT_SP, 16f)
                     views.setTextColor(R.id.tv_center_big, textColorInt)
                     views.setViewVisibility(R.id.page_action_row, View.VISIBLE)
