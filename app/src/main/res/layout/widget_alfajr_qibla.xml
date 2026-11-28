@@ -1,54 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/widget_bg_circle"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:padding="16dp">
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="اتجاه القبلة"
-        android:textColor="#38BDF8"
-        android:textSize="12sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/tv_qibla_degrees"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:fontFamily="monospace"
-        android:text="327°"
-        android:textColor="#FFFFFF"
-        android:textSize="32sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/tv_qibla_direction"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:text="شمال غرب"
-        android:textColor="#E2E8F0"
-        android:textSize="13sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:background="@drawable/widget_pill_bg"
-        android:paddingLeft="10dp"
-        android:paddingTop="3dp"
-        android:paddingRight="10dp"
-        android:paddingBottom="3dp"
-        android:text="اضغط لفتح البوصلة الحية"
-        android:textColor="#22C55E"
-        android:textSize="10sp"
-        android:textStyle="bold" />
-
-</LinearLayout>
+    android:layout_height="match_parent">
+    <ImageView android:id="@+id/iv_widget_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="@string/widget_qibla_label" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical" android:padding="24dp">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="اتجاه القبلة" android:textColor="#38BDF8" android:textSize="12sp" android:textStyle="bold" />
+        <TextView android:id="@+id/tv_qibla_degrees" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="327°" android:textColor="#FFFFFF" android:textSize="30sp" android:textStyle="bold" />
+        <TextView android:id="@+id/tv_qibla_direction" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="شمال غرب" android:textColor="#E2E8F0" android:textSize="13sp" android:textStyle="bold" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:background="@drawable/widget_pill_bg" android:paddingLeft="10dp" android:paddingTop="3dp" android:paddingRight="10dp" android:paddingBottom="3dp" android:text="افتح البوصلة الحية" android:textColor="#22C55E" android:textSize="10sp" android:textStyle="bold" />
+    </LinearLayout>
+</FrameLayout>

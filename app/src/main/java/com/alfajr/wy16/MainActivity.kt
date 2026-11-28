@@ -13,6 +13,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Brush
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Schedule
@@ -39,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.alfajr.wy16.alarm.PrayerAlarmScheduler
@@ -46,6 +48,7 @@ import com.alfajr.wy16.data.SettingsRepository
 import com.alfajr.wy16.domain.PrayerCalculator
 import com.alfajr.wy16.location.LocationHelper
 import com.alfajr.wy16.model.AppSettings
+import com.alfajr.wy16.ui.DesignStudioScreen
 import com.alfajr.wy16.ui.QiblaScreen
 import com.alfajr.wy16.ui.SettingsScreen
 import com.alfajr.wy16.ui.ToolsScreen
@@ -58,27 +61,19 @@ import java.time.LocalDate
 
 class MainActivity : ComponentActivity() {
 
-    companion object {
-        const val EXTRA_OPEN_TAB = "extra_open_tab"
-    }
-
+    companion object { const val EXTRA_OPEN_TAB = "extra_open_tab" }
     private val requestedTabState = mutableIntStateOf(0)
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         val tab = intent.getIntExtra(EXTRA_OPEN_TAB, -1)
-        if (tab in 0..3) {
-            requestedTabState.intValue = tab
-        }
+        if (tab in 0..4) requestedTabState.intValue = tab
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-
-        val initialTab = intent?.getIntExtra(EXTRA_OPEN_TAB, 0)?.coerceIn(0, 3) ?: 0
-        requestedTabState.intValue = initialTab
-
+        requestedTabState.intValue = intent?.getIntExtra(EXTRA_OPEN_TAB, 0)?.coerceIn(0, 4) ?: 0
         val repository = SettingsRepository(applicationContext)
 
         setContent {
@@ -90,13 +85,7 @@ class MainActivity : ComponentActivity() {
             var currentDate by remember { mutableStateOf(LocalDate.now()) }
             var minuteTick by remember { mutableIntStateOf(0) }
 
-            LaunchedEffect(Unit) {
-                while (true) {
-                    delay(30_000L)
-                    currentDate = LocalDate.now()
-                    minuteTick++
-                }
-            }
+            LaunchedEffect(Unit) { while (true) { delay(30_000L); currentDate = LocalDate.now(); minuteTick++ } }
 
             val schedule = remember(settings, currentDate, minuteTick) {
                 PrayerCalculator.calculateForDate(settings = settings, localDate = currentDate, now = Instant.now())
@@ -104,14 +93,10 @@ class MainActivity : ComponentActivity() {
 
             fun refreshGpsOffline() {
                 scope.launch {
-                    val hasLoc = ContextCompat.checkSelfPermission(
-                        context, Manifest.permission.ACCESS_FINE_LOCATION
-                    ) == PackageManager.PERMISSION_GRANTED || ContextCompat.checkSelfPermission(
-                        context, Manifest.permission.ACCESS_COARSE_LOCATION
-                    ) == PackageManager.PERMISSION_GRANTED
-
+                    val hasLoc = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+                        ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
                     if (!hasLoc) {
-                        snackbarHostState.showSnackbar("يرجى منح صلاحية الموقع أو اختيار المدينة من القائمة المحلية")
+                        snackbarHostState.showSnackbar("يرجى منح صلاحية الموقع أو اختيار المدينة من القائمة")
                         return@launch
                     }
                     val resolved = LocationHelper.fetchCurrentLocationOffline(context)
@@ -119,36 +104,24 @@ class MainActivity : ComponentActivity() {
                         repository.updateLocation(resolved.cityName, resolved.latitude, resolved.longitude)
                         snackbarHostState.showSnackbar("تم تحديث الموقع بدون إنترنت: ${resolved.cityName}")
                     } else {
-                        snackbarHostState.showSnackbar("لم يتم التقاط إشارة GPS (جرّب في مكان مكشوف أو اختر المدينة يدوياً)")
+                        snackbarHostState.showSnackbar("لم يتم التقاط إشارة GPS")
                     }
                 }
             }
 
-            val permissionLauncher = rememberLauncherForActivityResult(
-                ActivityResultContracts.RequestMultiplePermissions()
-            ) { results ->
-                val locationGranted = results[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
-                    results[Manifest.permission.ACCESS_COARSE_LOCATION] == true
-                if (locationGranted && settings.useGpsLocation) {
-                    refreshGpsOffline()
-                }
+            val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
+                val ok = results[Manifest.permission.ACCESS_FINE_LOCATION] == true || results[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+                if (ok && settings.useGpsLocation) refreshGpsOffline()
             }
 
             LaunchedEffect(Unit) {
                 val needed = buildList {
                     add(Manifest.permission.ACCESS_FINE_LOCATION)
                     add(Manifest.permission.ACCESS_COARSE_LOCATION)
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        add(Manifest.permission.POST_NOTIFICATIONS)
-                    }
-                }.filter {
-                    ContextCompat.checkSelfPermission(context, it) != PackageManager.PERMISSION_GRANTED
-                }
-                if (needed.isNotEmpty()) {
-                    permissionLauncher.launch(needed.toTypedArray())
-                } else if (settings.useGpsLocation) {
-                    refreshGpsOffline()
-                }
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
+                }.filter { ContextCompat.checkSelfPermission(context, it) != PackageManager.PERMISSION_GRANTED }
+                if (needed.isNotEmpty()) permissionLauncher.launch(needed.toTypedArray())
+                else if (settings.useGpsLocation) refreshGpsOffline()
             }
 
             LaunchedEffect(settings, currentDate) {
@@ -156,13 +129,7 @@ class MainActivity : ComponentActivity() {
                 runCatching { AlfajrWidgetsUpdater.updateAll(context, settings) }
             }
 
-            val darkScheme = darkColorScheme(
-                primary = Color(0xFF38BDF8),
-                background = Color.Black,
-                surface = Color(0xFF0A0D12),
-                onBackground = Color.White,
-                onSurface = Color.White
-            )
+            val darkScheme = darkColorScheme(primary = Color(0xFF38BDF8), background = Color.Black, surface = Color(0xFF0A0D12), onBackground = Color.White, onSurface = Color.White)
 
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 MaterialTheme(colorScheme = darkScheme) {
@@ -172,49 +139,23 @@ class MainActivity : ComponentActivity() {
                         snackbarHost = { SnackbarHost(snackbarHostState) },
                         bottomBar = {
                             NavigationBar(containerColor = Color(0xFF090C10)) {
-                                NavigationBarItem(
-                                    selected = selectedTab == 0,
-                                    onClick = { selectedTab = 0 },
-                                    icon = { Icon(Icons.Rounded.Schedule, contentDescription = "الساعة") },
-                                    label = { Text("الساعة") }
-                                )
-                                NavigationBarItem(
-                                    selected = selectedTab == 1,
-                                    onClick = { selectedTab = 1 },
-                                    icon = { Icon(Icons.Rounded.Explore, contentDescription = "القبلة") },
-                                    label = { Text("القبلة") }
-                                )
-                                NavigationBarItem(
-                                    selected = selectedTab == 2,
-                                    onClick = { selectedTab = 2 },
-                                    icon = { Icon(Icons.Rounded.GridView, contentDescription = "الأدوات") },
-                                    label = { Text("الأدوات") }
-                                )
-                                NavigationBarItem(
-                                    selected = selectedTab == 3,
-                                    onClick = { selectedTab = 3 },
-                                    icon = { Icon(Icons.Rounded.Settings, contentDescription = "الإعدادات") },
-                                    label = { Text("الإعدادات") }
-                                )
+                                NavigationBarItem(selected = selectedTab == 0, onClick = { selectedTab = 0 }, icon = { Icon(Icons.Rounded.Schedule, "الساعة") }, label = { Text("الساعة", fontSize = 10.sp) })
+                                NavigationBarItem(selected = selectedTab == 1, onClick = { selectedTab = 1 }, icon = { Icon(Icons.Rounded.Explore, "القبلة") }, label = { Text("القبلة", fontSize = 10.sp) })
+                                NavigationBarItem(selected = selectedTab == 2, onClick = { selectedTab = 2 }, icon = { Icon(Icons.Rounded.GridView, "الأدوات") }, label = { Text("الأدوات", fontSize = 10.sp) })
+                                NavigationBarItem(selected = selectedTab == 3, onClick = { selectedTab = 3 }, icon = { Icon(Icons.Rounded.Brush, "التصميم") }, label = { Text("التصميم", fontSize = 10.sp) })
+                                NavigationBarItem(selected = selectedTab == 4, onClick = { selectedTab = 4 }, icon = { Icon(Icons.Rounded.Settings, "الإعدادات") }, label = { Text("الإعدادات", fontSize = 10.sp) })
                             }
                         }
                     ) { innerPadding ->
                         val tabModifier = Modifier.padding(innerPadding)
                         when (selectedTab) {
                             0 -> WatchFaceScreen(
-                                settings = settings,
-                                schedule = schedule,
-                                onOpenQibla = { selectedTab = 1 },
-                                onOpenTools = { selectedTab = 2 },
-                                onOpenSettings = { selectedTab = 3 },
+                                settings = settings, schedule = schedule,
+                                onOpenQibla = { selectedTab = 1 }, onOpenDesign = { selectedTab = 3 }, onOpenSettings = { selectedTab = 4 },
                                 onToggleCalendar = { scope.launch { repository.toggleMainWidgetCalendar() } },
                                 modifier = tabModifier
                             )
-                            1 -> QiblaScreen(
-                                settings = settings,
-                                qiblaDegrees = schedule.qiblaDegrees,
-                                modifier = tabModifier
-                            )
+                            1 -> QiblaScreen(settings = settings, qiblaDegrees = schedule.qiblaDegrees, modifier = tabModifier)
                             2 -> ToolsScreen(
                                 settings = settings,
                                 onUpdateQuran = { s, a -> scope.launch { repository.setQuranBookmark(s, a) } },
@@ -224,27 +165,41 @@ class MainActivity : ComponentActivity() {
                                 onSelectSecondCity = { city -> scope.launch { repository.selectSecondCity(city) } },
                                 modifier = tabModifier
                             )
+                            3 -> DesignStudioScreen(
+                                settings = settings, schedule = schedule,
+                                onSelectShape = { scope.launch { repository.setWidgetShape(it) } },
+                                onChangeBgAlpha = { scope.launch { repository.setWidgetBgAlpha(it) } },
+                                onSelectDialColor = { scope.launch { repository.setDialColor(it) } },
+                                onSelectBezelColor = { scope.launch { repository.setBezelColor(it) } },
+                                onSelectTextColor = { scope.launch { repository.setTextColor(it) } },
+                                onSelectAccentColor = { scope.launch { repository.setAccentColor(it) } },
+                                onApplyPreset = { d, b, t, a, al -> scope.launch { repository.applyPreset(d, b, t, a, al) } },
+                                onChangeClockSize = { scope.launch { repository.setClockFontSize(it) } },
+                                onChangeClockOffset = { scope.launch { repository.setClockVerticalOffset(it) } },
+                                onToggleTicks = { scope.launch { repository.setShowTicks(it) } },
+                                onToggleMarkers = { scope.launch { repository.setShowMarkers(it) } },
+                                onToggleCompassLabels = { scope.launch { repository.setShowCompassLabels(it) } },
+                                onToggleNavArrows = { scope.launch { repository.setShowNavArrows(it) } },
+                                onToggleDateMain = { scope.launch { repository.setShowDateOnMain(it) } },
+                                onToggleNextMain = { scope.launch { repository.setShowNextOnMain(it) } },
+                                onMovePage = { idx, d -> scope.launch { repository.movePage(idx, d) } },
+                                onTogglePageVisibility = { p -> scope.launch { repository.togglePageVisibility(p) } },
+                                onUpdateCustomText = { s, t, b -> scope.launch { repository.setCustomText(s, t, b) } },
+                                modifier = tabModifier
+                            )
                             else -> SettingsScreen(
                                 settings = settings,
                                 onRefreshGps = { refreshGpsOffline() },
                                 onSelectCity = { city -> scope.launch { repository.selectOfflineCity(city) } },
-                                onToggleGps = { enabled ->
-                                    scope.launch {
-                                        repository.setUseGps(enabled)
-                                        if (enabled) refreshGpsOffline()
-                                    }
-                                },
+                                onToggleGps = { en -> scope.launch { repository.setUseGps(en); if (en) refreshGpsOffline() } },
                                 onSelectMethod = { scope.launch { repository.setCalculationMethod(it) } },
                                 onSelectMadhab = { scope.launch { repository.setMadhab(it) } },
-                                onSelectWidgetShape = { scope.launch { repository.setWidgetShape(it) } },
-                                onChangeOffset = { type, min -> scope.launch { repository.setPrayerOffset(type, min) } },
+                                onChangeOffset = { t, m -> scope.launch { repository.setPrayerOffset(t, m) } },
                                 onChangeHijriOffset = { scope.launch { repository.setHijriOffset(it) } },
                                 onToggle24h = { scope.launch { repository.setUse24Hour(it) } },
                                 onToggleAlarms = { scope.launch { repository.setAlarmsEnabled(it) } },
                                 onTogglePrayerAlarm = { t, en -> scope.launch { repository.setPrayerAlarmEnabled(t, en) } },
                                 onToggleAlarmSound = { scope.launch { repository.setPlayAlarmSound(it) } },
-                                onSelectThemeColors = { tHex, aHex -> scope.launch { repository.setThemeColors(tHex, aHex) } },
-                                onUpdateCustomText = { sig, ttl, body -> scope.launch { repository.setCustomText(sig, ttl, body) } },
                                 modifier = tabModifier
                             )
                         }

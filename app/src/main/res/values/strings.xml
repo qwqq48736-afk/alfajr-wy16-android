@@ -1,15 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ALFAJR WY-16</string>
-    <string name="widget_main_label">ALFAJR: الساعة الرئيسية</string>
+    <string name="widget_main_label">ALFAJR WY-16 (الساعة التفاعلية)</string>
     <string name="widget_prayers_label">ALFAJR: مواقيت الصلاة</string>
-    <string name="widget_date_label">ALFAJR: التاريخ</string>
     <string name="widget_qibla_label">ALFAJR: القبلة</string>
     <string name="widget_quran_label">ALFAJR: متابعة القرآن</string>
-    <string name="widget_daily_alarm_label">ALFAJR: المنبه اليومي</string>
-    <string name="widget_stopwatch_label">ALFAJR: ساعة الإيقاف</string>
-    <string name="widget_world_time_label">ALFAJR: التوقيت الثاني</string>
-    <string name="widget_region_label">ALFAJR: المنطقة</string>
-    <string name="widget_custom_label">ALFAJR: بطاقتي المخصصة</string>
-    <string name="widget_lang_label">ALFAJR: اللغة</string>
 </resources>

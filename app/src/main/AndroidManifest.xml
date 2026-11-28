@@ -9,12 +9,8 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
 
-    <uses-feature
-        android:name="android.hardware.sensor.compass"
-        android:required="false" />
-    <uses-feature
-        android:name="android.hardware.location.gps"
-        android:required="false" />
+    <uses-feature android:name="android.hardware.sensor.compass" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 
     <application
         android:name=".AlfajrApp"
@@ -36,13 +32,9 @@
             </intent-filter>
         </activity>
 
-        <receiver
-            android:name=".alarm.PrayerAlarmReceiver"
-            android:exported="false" />
+        <receiver android:name=".alarm.PrayerAlarmReceiver" android:exported="false" />
 
-        <receiver
-            android:name=".alarm.BootReceiver"
-            android:exported="false">
+        <receiver android:name=".alarm.BootReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.TIME_SET" />
@@ -51,7 +43,7 @@
             </intent-filter>
         </receiver>
 
-        <!-- 1. ويدجت الساعة الرئيسية -->
+        <!-- الويدجت الرئيسي الذكي (يتنقل داخلياً عبر جميع الشاشات بترتيبك المخصص) -->
         <receiver
             android:name=".widget.AlfajrMainWidgetProvider"
             android:exported="true"
@@ -59,146 +51,34 @@
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.alfajr.wy16.ACTION_TOGGLE_WIDGET_CALENDAR" />
+                <action android:name="com.alfajr.wy16.ACTION_WIDGET_NEXT_PAGE" />
+                <action android:name="com.alfajr.wy16.ACTION_WIDGET_PREV_PAGE" />
+                <action android:name="com.alfajr.wy16.ACTION_WIDGET_PAGE_ACTION" />
+                <action android:name="com.alfajr.wy16.ACTION_STOPWATCH_RESET" />
             </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_info_main" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_main" />
         </receiver>
 
-        <!-- 2. ويدجت مواقيت الصلاة (مدمجة بالتقليب) -->
-        <receiver
-            android:name=".widget.AlfajrPrayersWidgetProvider"
-            android:exported="true"
-            android:label="@string/widget_prayers_label">
+        <!-- بطاقات منفصلة إضافية لمن يرغب بتكديس Create stack أيضاً -->
+        <receiver android:name=".widget.AlfajrPrayersWidgetProvider" android:exported="true" android:label="@string/widget_prayers_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.alfajr.wy16.ACTION_NEXT_PRAYER_PAGE" />
             </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_info_prayers" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_prayers" />
         </receiver>
 
-        <!-- 3. ويدجت التاريخ الهجري والميلادي -->
-        <receiver
-            android:name=".widget.AlfajrDateWidgetProvider"
-            android:exported="true"
-            android:label="@string/widget_date_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_info_date" />
+        <receiver android:name=".widget.AlfajrQiblaWidgetProvider" android:exported="true" android:label="@string/widget_qibla_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_qibla" />
         </receiver>
 
-        <!-- 4. ويدجت القبلة -->
-        <receiver
-            android:name=".widget.AlfajrQiblaWidgetProvider"
-            android:exported="true"
-            android:label="@string/widget_qibla_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_info_qibla" />
-        </receiver>
-
-        <!-- 5. ويدجت متابعة القرآن -->
-        <receiver
-            android:name=".widget.AlfajrQuranWidgetProvider"
-            android:exported="true"
-            android:label="@string/widget_quran_label">
+        <receiver android:name=".widget.AlfajrQuranWidgetProvider" android:exported="true" android:label="@string/widget_quran_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.alfajr.wy16.ACTION_QURAN_PLUS_AYAH" />
             </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_info_quran" />
-        </receiver>
-
-        <!-- 6. ويدجت المنبه اليومي -->
-        <receiver
-            android:name=".widget.AlfajrDailyAlarmWidgetProvider"
-            android:exported="true"
-            android:label="@string/widget_daily_alarm_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.alfajr.wy16.ACTION_TOGGLE_DAILY_ALARM" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_info_daily_alarm" />
-        </receiver>
-
-        <!-- 7. ويدجت ساعة الإيقاف -->
-        <receiver
-            android:name=".widget.AlfajrStopwatchWidgetProvider"
-            android:exported="true"
-            android:label="@string/widget_stopwatch_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.alfajr.wy16.ACTION_STOPWATCH_TOGGLE" />
-                <action android:name="com.alfajr.wy16.ACTION_STOPWATCH_RESET" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_info_stopwatch" />
-        </receiver>
-
-        <!-- 8. ويدجت التوقيت الثاني -->
-        <receiver
-            android:name=".widget.AlfajrWorldTimeWidgetProvider"
-            android:exported="true"
-            android:label="@string/widget_world_time_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_info_world_time" />
-        </receiver>
-
-        <!-- 9. ويدجت المنطقة -->
-        <receiver
-            android:name=".widget.AlfajrRegionWidgetProvider"
-            android:exported="true"
-            android:label="@string/widget_region_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_info_region" />
-        </receiver>
-
-        <!-- 10. ويدجت بطاقتي المخصصة (يصممها المستخدم بنفسه) -->
-        <receiver
-            android:name=".widget.AlfajrCustomWidgetProvider"
-            android:exported="true"
-            android:label="@string/widget_custom_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_info_custom" />
-        </receiver>
-
-        <!-- 11. ويدجت اللغة (تبديل فوري عربي / إنجليزي) -->
-        <receiver
-            android:name=".widget.AlfajrLanguageWidgetProvider"
-            android:exported="true"
-            android:label="@string/widget_lang_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.alfajr.wy16.ACTION_TOGGLE_LANGUAGE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_info_lang" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_quran" />
         </receiver>
 
     </application>

@@ -32,8 +32,28 @@ enum class MadhabOption(val arabicName: String, val madhab: Madhab) {
 }
 
 enum class WidgetShapeOption(val arabicName: String) {
-    CIRCLE("دائري (مثل ساعة WY-16)"),
-    ROUNDED_SQUARE("مربع بحواف منحنية")
+    CIRCLE("دائري مثالي (WY-16)"),
+    ROUNDED_SQUARE("مربع بحواف منحنية"),
+    TRANSPARENT_NONE("شفاف بالكامل بدون إطار")
+}
+
+enum class WidgetPage(val id: String, val arabicTitle: String) {
+    MAIN("main", "الساعة الرئيسية"),
+    PRAYERS("prayers", "مواقيت الصلاة"),
+    DATE("date", "التاريخ الكامل"),
+    QIBLA("qibla", "القبلة"),
+    LANGUAGE("lang", "اللغة (عربي/EN)"),
+    REGION("region", "المدينة والمنطقة"),
+    QURAN("quran", "متابعة القرآن"),
+    DAILY_ALARM("alarm", "المنبه اليومي"),
+    STOPWATCH("stopwatch", "ساعة الإيقاف"),
+    WORLD_TIME("world", "التوقيت الثاني"),
+    CUSTOM("custom", "بطاقتي المخصصة");
+
+    companion object {
+        val DEFAULT_ORDER_CSV: String = entries.joinToString(",") { it.id }
+        fun fromId(id: String): WidgetPage? = entries.firstOrNull { it.id == id }
+    }
 }
 
 data class PrayerEntry(
@@ -70,38 +90,65 @@ data class AppSettings(
     val hijriOffsetDays: Int = 0,
     val use24HourFormat: Boolean = false,
     val showHijriInMainWidget: Boolean = true,
+    // التصميم الكامل للويدجت والساعة
     val widgetShape: WidgetShapeOption = WidgetShapeOption.CIRCLE,
+    val widgetBgAlphaPercent: Int = 100, // 0 = شفاف بالكامل، 100 = أسود كامل
+    val dialColorHex: String = "#050608",
+    val bezelColorHex: String = "#343D4A",
+    val textColorHex: String = "#FFFFFF",
+    val accentColorHex: String = "#EF4444",
+    val clockFontSizeSp: Int = 34, // 22..48
+    val clockVerticalOffsetDp: Int = 0, // -24..+24 (أعلى / وسط / أسفل)
+    val showBezelTicks: Boolean = true,
+    val showBezelMarkers: Boolean = true,
+    val showCompassLabels: Boolean = true,
+    val showWidgetNavArrows: Boolean = true,
+    val showDateOnMain: Boolean = true,
+    val showNextOnMain: Boolean = true,
+    // ترتيب وإخفاء صفحات الويدجت
+    val pageOrderCsv: String = WidgetPage.DEFAULT_ORDER_CSV,
+    val hiddenPagesCsv: String = "",
+    val activeWidgetPageIndex: Int = 0,
     val widgetPrayerIndex: Int = 0,
-    // متابعة القرآن
-    val quranSurahIndex: Int = 1, // 0 = الفاتحة، 1 = البقرة
+    // الأدوات
+    val quranSurahIndex: Int = 1,
     val quranAyahNumber: Int = 1,
-    // المنبه اليومي المستقل
     val dailyAlarmEnabled: Boolean = false,
     val dailyAlarmHour: Int = 6,
     val dailyAlarmMinute: Int = 0,
-    // التوقيت الثاني
     val secondCityName: String = "مكة المكرمة",
     val secondCityZoneId: String = "Asia/Riyadh",
-    // ساعة الإيقاف (لويدجت ساعة الإيقاف)
     val stopwatchRunning: Boolean = false,
     val stopwatchBaseElapsed: Long = 0L,
     val stopwatchPausedMillis: Long = 0L,
-    // منبهات الصلوات
+    val customSignature: String = "",
+    val customCardTitle: String = "أذكاري",
+    val customCardBody: String = "سبحان الله وبحمده",
+    val isEnglishUi: Boolean = false,
+    // المنبهات
     val alarmsEnabled: Boolean = true,
     val fajrAlarm: Boolean = true,
     val dhuhrAlarm: Boolean = true,
     val asrAlarm: Boolean = true,
     val maghribAlarm: Boolean = true,
     val ishaAlarm: Boolean = true,
-    val playAlarmSound: Boolean = true,
-    // التصميم والتعديل المخصص
-    val textColorHex: String = "#FFFFFF",
-    val accentColorHex: String = "#38BDF8",
-    val customSignature: String = "",
-    val customCardTitle: String = "أذكاري",
-    val customCardBody: String = "سبحان الله وبحمده",
-    val isEnglishUi: Boolean = false
+    val playAlarmSound: Boolean = true
 ) {
+    fun orderedAllPages(): List<WidgetPage> {
+        val parsed = pageOrderCsv.split(",").mapNotNull { WidgetPage.fromId(it.trim()) }.distinct()
+        val missing = WidgetPage.entries.filter { it !in parsed }
+        return parsed + missing
+    }
+
+    fun hiddenPageSet(): Set<String> =
+        hiddenPagesCsv.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+
+    fun activeWidgetPages(): List<WidgetPage> {
+        val hidden = hiddenPageSet()
+        val visible = orderedAllPages().filter { it.id !in hidden }
+        return visible.ifEmpty { listOf(WidgetPage.MAIN) }
+    }
+
     fun offsetFor(type: PrayerType): Int = when (type) {
         PrayerType.FAJR -> fajrOffset
         PrayerType.SUNRISE -> sunriseOffset

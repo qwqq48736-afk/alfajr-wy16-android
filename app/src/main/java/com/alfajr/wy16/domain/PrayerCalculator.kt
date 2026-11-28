@@ -102,9 +102,7 @@ object PrayerCalculator {
     fun formatInstant(instant: Instant, use24h: Boolean, zoneId: ZoneId = ZoneId.systemDefault()): String {
         val pattern = if (use24h) "HH:mm" else "hh:mm a"
         val formatter = DateTimeFormatter.ofPattern(pattern, Locale.ENGLISH).withZone(zoneId)
-        return formatter.format(instant)
-            .replace("AM", "ص")
-            .replace("PM", "م")
+        return formatter.format(instant).replace("AM", "ص").replace("PM", "م")
     }
 
     fun formatHourMinute(hour24: Int, minute: Int, use24h: Boolean): String {
@@ -144,6 +142,5 @@ object PrayerCalculator {
         }
     }
 
-    private fun Instant.plusMinutes(minutes: Int): Instant =
-        this.plusSeconds(minutes * 60L)
+    private fun Instant.plusMinutes(minutes: Int): Instant = this.plusSeconds(minutes * 60L)
 }

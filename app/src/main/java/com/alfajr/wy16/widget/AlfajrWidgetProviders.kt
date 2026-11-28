@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import com.alfajr.wy16.alarm.PrayerAlarmScheduler
 import com.alfajr.wy16.data.SettingsRepository
+import com.alfajr.wy16.model.WidgetPage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -27,12 +28,41 @@ abstract class BaseAlfajrWidgetProvider : AppWidgetProvider() {
 class AlfajrMainWidgetProvider : BaseAlfajrWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
-        if (intent.action == AlfajrWidgetsUpdater.ACTION_TOGGLE_CALENDAR) {
+        val act = intent.action ?: return
+        if (act in listOf(
+                AlfajrWidgetsUpdater.ACTION_TOGGLE_CALENDAR,
+                AlfajrWidgetsUpdater.ACTION_WIDGET_NEXT_PAGE,
+                AlfajrWidgetsUpdater.ACTION_WIDGET_PREV_PAGE,
+                AlfajrWidgetsUpdater.ACTION_WIDGET_PAGE_ACTION,
+                AlfajrWidgetsUpdater.ACTION_STOPWATCH_RESET
+            )
+        ) {
             val pendingResult = goAsync()
             CoroutineScope(Dispatchers.IO).launch {
                 runCatching {
                     val repo = SettingsRepository(context)
-                    repo.toggleMainWidgetCalendar()
+                    when (act) {
+                        AlfajrWidgetsUpdater.ACTION_TOGGLE_CALENDAR -> repo.toggleMainWidgetCalendar()
+                        AlfajrWidgetsUpdater.ACTION_WIDGET_NEXT_PAGE -> repo.stepActiveWidgetPage(1)
+                        AlfajrWidgetsUpdater.ACTION_WIDGET_PREV_PAGE -> repo.stepActiveWidgetPage(-1)
+                        AlfajrWidgetsUpdater.ACTION_STOPWATCH_RESET -> repo.resetStopwatch()
+                        AlfajrWidgetsUpdater.ACTION_WIDGET_PAGE_ACTION -> {
+                            val cur = repo.settingsFlow.first()
+                            val pages = cur.activeWidgetPages()
+                            val page = pages[cur.activeWidgetPageIndex.coerceIn(0, pages.lastIndex)]
+                            when (page) {
+                                WidgetPage.PRAYERS -> repo.cycleWidgetPrayerIndex()
+                                WidgetPage.LANGUAGE -> repo.toggleLanguage()
+                                WidgetPage.QURAN -> repo.incrementQuranAyah()
+                                WidgetPage.DAILY_ALARM -> {
+                                    repo.toggleDailyAlarmEnabled()
+                                    PrayerAlarmScheduler.scheduleUpcomingPrayers(context, repo.settingsFlow.first())
+                                }
+                                WidgetPage.STOPWATCH -> repo.toggleStopwatch()
+                                else -> Unit
+                            }
+                        }
+                    }
                     AlfajrWidgetsUpdater.updateAll(context, repo.settingsFlow.first())
                 }
                 pendingResult.finish()
@@ -75,74 +105,4 @@ class AlfajrQuranWidgetProvider : BaseAlfajrWidgetProvider() {
     }
 }
 
-class AlfajrDailyAlarmWidgetProvider : BaseAlfajrWidgetProvider() {
-    override fun onReceive(context: Context, intent: Intent) {
-        super.onReceive(context, intent)
-        if (intent.action == AlfajrWidgetsUpdater.ACTION_TOGGLE_DAILY_ALARM) {
-            val pendingResult = goAsync()
-            CoroutineScope(Dispatchers.IO).launch {
-                runCatching {
-                    val repo = SettingsRepository(context)
-                    repo.toggleDailyAlarmEnabled()
-                    val updated = repo.settingsFlow.first()
-                    PrayerAlarmScheduler.scheduleUpcomingPrayers(context, updated)
-                    AlfajrWidgetsUpdater.updateAll(context, updated)
-                }
-                pendingResult.finish()
-            }
-        }
-    }
-}
-
-class AlfajrStopwatchWidgetProvider : BaseAlfajrWidgetProvider() {
-    override fun onReceive(context: Context, intent: Intent) {
-        super.onReceive(context, intent)
-        when (intent.action) {
-            AlfajrWidgetsUpdater.ACTION_STOPWATCH_TOGGLE -> {
-                val pendingResult = goAsync()
-                CoroutineScope(Dispatchers.IO).launch {
-                    runCatching {
-                        val repo = SettingsRepository(context)
-                        repo.toggleStopwatch()
-                        AlfajrWidgetsUpdater.updateAll(context, repo.settingsFlow.first())
-                    }
-                    pendingResult.finish()
-                }
-            }
-            AlfajrWidgetsUpdater.ACTION_STOPWATCH_RESET -> {
-                val pendingResult = goAsync()
-                CoroutineScope(Dispatchers.IO).launch {
-                    runCatching {
-                        val repo = SettingsRepository(context)
-                        repo.resetStopwatch()
-                        AlfajrWidgetsUpdater.updateAll(context, repo.settingsFlow.first())
-                    }
-                    pendingResult.finish()
-                }
-            }
-        }
-    }
-}
-
-class AlfajrDateWidgetProvider : BaseAlfajrWidgetProvider()
 class AlfajrQiblaWidgetProvider : BaseAlfajrWidgetProvider()
-class AlfajrWorldTimeWidgetProvider : BaseAlfajrWidgetProvider()
-class AlfajrRegionWidgetProvider : BaseAlfajrWidgetProvider()
-class AlfajrCustomWidgetProvider : BaseAlfajrWidgetProvider()
-
-class AlfajrLanguageWidgetProvider : BaseAlfajrWidgetProvider() {
-    override fun onReceive(context: Context, intent: Intent) {
-        super.onReceive(context, intent)
-        if (intent.action == AlfajrWidgetsUpdater.ACTION_TOGGLE_LANGUAGE) {
-            val pendingResult = goAsync()
-            CoroutineScope(Dispatchers.IO).launch {
-                runCatching {
-                    val repo = SettingsRepository(context)
-                    repo.toggleLanguage()
-                    AlfajrWidgetsUpdater.updateAll(context, repo.settingsFlow.first())
-                }
-                pendingResult.finish()
-            }
-        }
-    }
-}

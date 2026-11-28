@@ -1,62 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/widget_bg_circle"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:padding="16dp">
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="مواقيت الصلاة"
-        android:textColor="#38BDF8"
-        android:textSize="11sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/tv_prayer_slot1_name"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:text="الصلاة القادمة"
-        android:textColor="#94A3B8"
-        android:textSize="12sp" />
-
-    <TextView
-        android:id="@+id/tv_prayer_slot1_time"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:fontFamily="monospace"
-        android:text="--:--"
-        android:textColor="#FFFFFF"
-        android:textSize="24sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/tv_prayer_slot2_line"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:background="@drawable/widget_pill_bg"
-        android:paddingLeft="10dp"
-        android:paddingTop="4dp"
-        android:paddingRight="10dp"
-        android:paddingBottom="4dp"
-        android:text="تليها: -- • --:--"
-        android:textColor="#E2E8F0"
-        android:textSize="12sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/tv_prayer_tap_hint"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:text="اضغط للتنقل بين الصلوات ↻"
-        android:textColor="#64748B"
-        android:textSize="10sp" />
-
-</LinearLayout>
+    android:layout_height="match_parent">
+    <ImageView android:id="@+id/iv_widget_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="@string/widget_prayers_label" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical" android:padding="24dp">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="مواقيت الصلاة" android:textColor="#38BDF8" android:textSize="11sp" android:textStyle="bold" />
+        <TextView android:id="@+id/tv_prayer_slot1_name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="القادمة" android:textColor="#94A3B8" android:textSize="12sp" />
+        <TextView android:id="@+id/tv_prayer_slot1_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="--:--" android:textColor="#FFFFFF" android:textSize="24sp" android:textStyle="bold" />
+        <TextView android:id="@+id/tv_prayer_slot2_line" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:background="@drawable/widget_pill_bg" android:paddingLeft="10dp" android:paddingTop="3dp" android:paddingRight="10dp" android:paddingBottom="3dp" android:text="--" android:textColor="#E2E8F0" android:textSize="11sp" />
+    </LinearLayout>
+</FrameLayout>

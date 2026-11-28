@@ -15,7 +15,6 @@ data class OfflineCity(
 
 object OfflineCities {
     val all: List<OfflineCity> = listOf(
-        // اليمن
         OfflineCity("عمران، اليمن", 15.6621, 43.9341, "Asia/Aden"),
         OfflineCity("ذمار، اليمن", 14.5426, 44.4051, "Asia/Aden"),
         OfflineCity("صنعاء، اليمن", 15.3694, 44.1910, "Asia/Aden"),
@@ -38,7 +37,6 @@ object OfflineCities {
         OfflineCity("ريمة، اليمن", 14.6820, 43.7140, "Asia/Aden"),
         OfflineCity("الجوف (الحزم)، اليمن", 16.1641, 44.7769, "Asia/Aden"),
         OfflineCity("سقطرى، اليمن", 12.6500, 54.0167, "Asia/Aden"),
-        // مدن عربية وعالمية للتوقيت الثاني أو السفر
         OfflineCity("مكة المكرمة", 21.4225, 39.8262, "Asia/Riyadh"),
         OfflineCity("المدينة المنورة", 24.4672, 39.6112, "Asia/Riyadh"),
         OfflineCity("الرياض", 24.7136, 46.6753, "Asia/Riyadh"),
