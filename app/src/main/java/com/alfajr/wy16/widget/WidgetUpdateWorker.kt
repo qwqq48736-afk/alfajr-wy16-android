@@ -12,8 +12,7 @@ import java.util.concurrent.TimeUnit
 
 class WidgetUpdateWorker(appContext: Context, params: WorkerParameters) : CoroutineWorker(appContext, params) {
     override suspend fun doWork(): Result {
-        val settings = SettingsRepository(applicationContext).settingsFlow.first()
-        AlfajrWidgetsUpdater.updateAll(applicationContext, settings)
+        AlfajrWidgetsUpdater.updateAll(applicationContext, SettingsRepository(applicationContext).settingsFlow.first())
         return Result.success()
     }
     companion object {

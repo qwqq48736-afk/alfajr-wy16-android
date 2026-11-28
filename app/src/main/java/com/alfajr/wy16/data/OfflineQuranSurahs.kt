@@ -15,6 +15,5 @@ object OfflineQuranSurahs {
         "القارعة", "التكاثر", "العصر", "الهمزة", "الفيل", "قريش", "الماعون", "الكوثر", "الكافرون", "النصر",
         "المسد", "الإخلاص", "الفلق", "الناس"
     )
-
     fun nameAt(index: Int): String = names[index.coerceIn(0, names.lastIndex)]
 }

@@ -56,11 +56,7 @@ enum class WidgetPage(val id: String, val arabicTitle: String) {
     }
 }
 
-data class PrayerEntry(
-    val type: PrayerType,
-    val time: Instant,
-    val offsetMinutes: Int
-)
+data class PrayerEntry(val type: PrayerType, val time: Instant, val offsetMinutes: Int)
 
 data class DayPrayerSchedule(
     val entries: List<PrayerEntry>,
@@ -90,22 +86,34 @@ data class AppSettings(
     val hijriOffsetDays: Int = 0,
     val use24HourFormat: Boolean = false,
     val showHijriInMainWidget: Boolean = true,
-    // التصميم الكامل للويدجت والساعة
+    // === 1. إعدادات تصميم الويدجت (مستقلة تماماً) ===
     val widgetShape: WidgetShapeOption = WidgetShapeOption.CIRCLE,
-    val widgetBgAlphaPercent: Int = 100, // 0 = شفاف بالكامل، 100 = أسود كامل
+    val widgetBgAlphaPercent: Int = 100,
     val dialColorHex: String = "#050608",
     val bezelColorHex: String = "#343D4A",
     val textColorHex: String = "#FFFFFF",
     val accentColorHex: String = "#EF4444",
-    val clockFontSizeSp: Int = 34, // 22..48
-    val clockVerticalOffsetDp: Int = 0, // -24..+24 (أعلى / وسط / أسفل)
+    val dateFontSizeSp: Int = 11,
+    val dateOffsetDp: Int = 0,
+    val clockFontSizeSp: Int = 32,
+    val clockVerticalOffsetDp: Int = 0,
+    val prayerFontSizeSp: Int = 12,
+    val prayerOffsetDp: Int = 0,
     val showBezelTicks: Boolean = true,
     val showBezelMarkers: Boolean = true,
     val showCompassLabels: Boolean = true,
     val showWidgetNavArrows: Boolean = true,
     val showDateOnMain: Boolean = true,
     val showNextOnMain: Boolean = true,
-    // ترتيب وإخفاء صفحات الويدجت
+    // === 2. إعدادات تصميم الساعة داخل التطبيق (مستقلة تماماً) ===
+    val appDialColorHex: String = "#050608",
+    val appBezelColorHex: String = "#343D4A",
+    val appTextColorHex: String = "#FFFFFF",
+    val appAccentColorHex: String = "#EF4444",
+    val appClockFontSizeSp: Int = 46,
+    val appShowTicks: Boolean = true,
+    val appShowMarkers: Boolean = true,
+    // ترتيب وصفحات الويدجت
     val pageOrderCsv: String = WidgetPage.DEFAULT_ORDER_CSV,
     val hiddenPagesCsv: String = "",
     val activeWidgetPageIndex: Int = 0,

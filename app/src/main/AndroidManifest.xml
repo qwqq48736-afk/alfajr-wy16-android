@@ -43,7 +43,7 @@
             </intent-filter>
         </receiver>
 
-        <!-- الويدجت الرئيسي الذكي (يتنقل داخلياً عبر جميع الشاشات بترتيبك المخصص) -->
+        <!-- الويدجت الرئيسي التفاعلي -->
         <receiver
             android:name=".widget.AlfajrMainWidgetProvider"
             android:exported="true"
@@ -59,7 +59,6 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_main" />
         </receiver>
 
-        <!-- بطاقات منفصلة إضافية لمن يرغب بتكديس Create stack أيضاً -->
         <receiver android:name=".widget.AlfajrPrayersWidgetProvider" android:exported="true" android:label="@string/widget_prayers_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

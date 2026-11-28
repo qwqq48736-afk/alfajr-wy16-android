@@ -17,7 +17,6 @@ import com.alfajr.wy16.domain.PrayerCalculator
 import com.alfajr.wy16.model.AppSettings
 import com.alfajr.wy16.model.WidgetPage
 import java.time.Instant
-import java.util.Locale
 
 object AlfajrWidgetsUpdater {
 
@@ -32,18 +31,16 @@ object AlfajrWidgetsUpdater {
     fun updateAll(context: Context, settings: AppSettings) {
         val manager = AppWidgetManager.getInstance(context)
         val schedule = PrayerCalculator.calculateForDate(settings = settings, now = Instant.now())
-        val bezelBmp = WidgetBezelRenderer.render(settings, 520)
+        val bezelBmp = WidgetBezelRenderer.render(settings, 340)
         val textColorInt = WidgetBezelRenderer.parseColorSafe(settings.textColorHex, AndroidColor.WHITE)
         val accentColorInt = WidgetBezelRenderer.parseColorSafe(settings.accentColorHex, 0xFFEF4444.toInt())
         val density = context.resources.displayMetrics.density
 
-        // 1. Main Interactive Multi-Page Widget
         val mainIds = manager.getAppWidgetIds(ComponentName(context, AlfajrMainWidgetProvider::class.java))
         if (mainIds.isNotEmpty()) {
             val views = RemoteViews(context.packageName, R.layout.widget_alfajr_main)
             views.setImageViewBitmap(R.id.iv_widget_bg, bezelBmp)
 
-            // Reset visibility of center views
             views.setViewVisibility(R.id.clock_12h, View.GONE)
             views.setViewVisibility(R.id.clock_24h, View.GONE)
             views.setViewVisibility(R.id.clock_world_12h, View.GONE)
@@ -56,11 +53,15 @@ object AlfajrWidgetsUpdater {
             views.setViewVisibility(R.id.page_action_row, View.GONE)
             views.setViewVisibility(R.id.btn_sw_reset_inline, View.GONE)
 
-            // Apply vertical offset for clock position (user-controlled!)
-            val vOffPx = (settings.clockVerticalOffsetDp * density).toInt()
-            val topPad = if (vOffPx > 0) vOffPx else 0
-            val botPad = if (vOffPx < 0) -vOffPx else 0
-            views.setViewPadding(R.id.center_zone, 0, topPad, 0, botPad)
+            // Independent vertical positioning for Date, Clock, and Next Prayer!
+            val datePadTop = ((settings.dateOffsetDp + 12).coerceAtLeast(0) * density).toInt()
+            views.setViewPadding(R.id.top_zone, 0, datePadTop, 0, 0)
+
+            val clkOff = (settings.clockVerticalOffsetDp * density).toInt()
+            views.setViewPadding(R.id.center_zone, 0, if (clkOff > 0) clkOff else 0, 0, if (clkOff < 0) -clkOff else 0)
+
+            val prayerPadBot = ((settings.prayerOffsetDp + 12).coerceAtLeast(0) * density).toInt()
+            views.setViewPadding(R.id.bottom_zone, 0, 0, 0, prayerPadBot)
 
             // Nav arrows
             val navVis = if (settings.showWidgetNavArrows && settings.activeWidgetPages().size > 1) View.VISIBLE else View.GONE
@@ -73,7 +74,7 @@ object AlfajrWidgetsUpdater {
             val curPage = pages[settings.activeWidgetPageIndex.coerceIn(0, pages.lastIndex)]
             val isEn = settings.isEnglishUi
 
-            views.setOnClickPendingIntent(R.id.widget_root, openTabPendingIntent(context, 0, 300))
+            views.setOnClickPendingIntent(R.id.center_zone, openTabPendingIntent(context, 0, 300))
 
             when (curPage) {
                 WidgetPage.MAIN -> {
@@ -85,6 +86,7 @@ object AlfajrWidgetsUpdater {
                     if (settings.showDateOnMain) {
                         views.setViewVisibility(R.id.tv_main_date, View.VISIBLE)
                         views.setTextViewText(R.id.tv_main_date, if (settings.showHijriInMainWidget) schedule.hijriDateText else schedule.gregorianDateText)
+                        views.setTextViewTextSize(R.id.tv_main_date, TypedValue.COMPLEX_UNIT_SP, settings.dateFontSizeSp.toFloat())
                         views.setOnClickPendingIntent(R.id.tv_main_date, broadcastPi(context, AlfajrMainWidgetProvider::class.java, ACTION_TOGGLE_CALENDAR, 201))
                     } else {
                         views.setViewVisibility(R.id.tv_main_date, View.GONE)
@@ -98,6 +100,8 @@ object AlfajrWidgetsUpdater {
                     if (settings.showNextOnMain) {
                         views.setViewVisibility(R.id.tv_main_prayer_label, View.VISIBLE)
                         views.setViewVisibility(R.id.tv_main_prayer_time, View.VISIBLE)
+                        views.setTextViewTextSize(R.id.tv_main_prayer_label, TypedValue.COMPLEX_UNIT_SP, (settings.prayerFontSizeSp - 1).coerceAtLeast(8).toFloat())
+                        views.setTextViewTextSize(R.id.tv_main_prayer_time, TypedValue.COMPLEX_UNIT_SP, settings.prayerFontSizeSp.toFloat())
                         if (schedule.recentPrayer != null && schedule.minutesSinceRecentPrayer != null) {
                             views.setTextViewText(R.id.tv_main_prayer_label, "بعد ${schedule.recentPrayer.type.arabicName}")
                             views.setTextViewText(R.id.tv_main_prayer_time, "+${schedule.minutesSinceRecentPrayer} د")
@@ -118,6 +122,7 @@ object AlfajrWidgetsUpdater {
                     views.setTextViewText(R.id.tv_main_date, if (idx == 0) "بعد القادمة: ${first?.type?.arabicName ?: "--"}" else "صلاة ${first?.type?.arabicName ?: "--"}")
                     views.setViewVisibility(R.id.tv_center_big, View.VISIBLE)
                     views.setTextViewText(R.id.tv_center_big, first?.let { PrayerCalculator.formatInstant(it.time, settings.use24HourFormat) } ?: "--:--")
+                    views.setTextViewTextSize(R.id.tv_center_big, TypedValue.COMPLEX_UNIT_SP, 24f)
                     views.setTextColor(R.id.tv_center_big, textColorInt)
                     views.setViewVisibility(R.id.page_action_row, View.VISIBLE)
                     val secTime = second?.let { PrayerCalculator.formatInstant(it.time, settings.use24HourFormat) } ?: "--:--"
@@ -129,7 +134,7 @@ object AlfajrWidgetsUpdater {
                     views.setTextViewText(R.id.tv_main_date, schedule.weekdayArabic)
                     views.setViewVisibility(R.id.tv_center_big, View.VISIBLE)
                     views.setTextViewText(R.id.tv_center_big, schedule.hijriDateText)
-                    views.setTextViewTextSize(R.id.tv_center_big, TypedValue.COMPLEX_UNIT_SP, 17f)
+                    views.setTextViewTextSize(R.id.tv_center_big, TypedValue.COMPLEX_UNIT_SP, 16f)
                     views.setTextColor(R.id.tv_center_big, textColorInt)
                     views.setViewVisibility(R.id.tv_main_prayer_time, View.VISIBLE)
                     views.setTextViewText(R.id.tv_main_prayer_time, schedule.gregorianDateText)
@@ -139,19 +144,19 @@ object AlfajrWidgetsUpdater {
                     views.setTextViewText(R.id.tv_main_date, if (isEn) "Qibla" else "اتجاه القبلة")
                     views.setViewVisibility(R.id.tv_center_big, View.VISIBLE)
                     views.setTextViewText(R.id.tv_center_big, "${schedule.qiblaDegrees.toInt()}°")
-                    views.setTextViewTextSize(R.id.tv_center_big, TypedValue.COMPLEX_UNIT_SP, 30f)
+                    views.setTextViewTextSize(R.id.tv_center_big, TypedValue.COMPLEX_UNIT_SP, 28f)
                     views.setTextColor(R.id.tv_center_big, textColorInt)
                     views.setViewVisibility(R.id.page_action_row, View.VISIBLE)
                     views.setTextViewText(R.id.btn_page_action, "${PrayerCalculator.compassDirectionArabic(schedule.qiblaDegrees)} • البوصلة")
                     views.setOnClickPendingIntent(R.id.btn_page_action, openTabPendingIntent(context, 1, 301))
-                    views.setOnClickPendingIntent(R.id.widget_root, openTabPendingIntent(context, 1, 301))
+                    views.setOnClickPendingIntent(R.id.center_zone, openTabPendingIntent(context, 1, 301))
                 }
                 WidgetPage.LANGUAGE -> {
                     views.setViewVisibility(R.id.tv_main_date, View.VISIBLE)
                     views.setTextViewText(R.id.tv_main_date, "اللغة / Language")
                     views.setViewVisibility(R.id.tv_center_big, View.VISIBLE)
                     views.setTextViewText(R.id.tv_center_big, if (isEn) "English" else "العربية")
-                    views.setTextViewTextSize(R.id.tv_center_big, TypedValue.COMPLEX_UNIT_SP, 22f)
+                    views.setTextViewTextSize(R.id.tv_center_big, TypedValue.COMPLEX_UNIT_SP, 20f)
                     views.setTextColor(R.id.tv_center_big, textColorInt)
                     views.setViewVisibility(R.id.page_action_row, View.VISIBLE)
                     views.setTextViewText(R.id.btn_page_action, if (isEn) "تبديل للعربية" else "Switch to EN")
@@ -162,19 +167,19 @@ object AlfajrWidgetsUpdater {
                     views.setTextViewText(R.id.tv_main_date, if (isEn) "City" else "المدينة والمنطقة")
                     views.setViewVisibility(R.id.tv_center_big, View.VISIBLE)
                     views.setTextViewText(R.id.tv_center_big, settings.cityName)
-                    views.setTextViewTextSize(R.id.tv_center_big, TypedValue.COMPLEX_UNIT_SP, 17f)
+                    views.setTextViewTextSize(R.id.tv_center_big, TypedValue.COMPLEX_UNIT_SP, 16f)
                     views.setTextColor(R.id.tv_center_big, textColorInt)
                     views.setViewVisibility(R.id.page_action_row, View.VISIBLE)
                     views.setTextViewText(R.id.btn_page_action, settings.calculationMethod.arabicName)
                     views.setOnClickPendingIntent(R.id.btn_page_action, openTabPendingIntent(context, 4, 304))
-                    views.setOnClickPendingIntent(R.id.widget_root, openTabPendingIntent(context, 4, 304))
+                    views.setOnClickPendingIntent(R.id.center_zone, openTabPendingIntent(context, 4, 304))
                 }
                 WidgetPage.QURAN -> {
                     views.setViewVisibility(R.id.tv_main_date, View.VISIBLE)
                     views.setTextViewText(R.id.tv_main_date, "متابعة القرآن")
                     views.setViewVisibility(R.id.tv_center_big, View.VISIBLE)
                     views.setTextViewText(R.id.tv_center_big, "سورة ${OfflineQuranSurahs.nameAt(settings.quranSurahIndex)} - آية ${settings.quranAyahNumber}")
-                    views.setTextViewTextSize(R.id.tv_center_big, TypedValue.COMPLEX_UNIT_SP, 16f)
+                    views.setTextViewTextSize(R.id.tv_center_big, TypedValue.COMPLEX_UNIT_SP, 15f)
                     views.setTextColor(R.id.tv_center_big, textColorInt)
                     views.setViewVisibility(R.id.page_action_row, View.VISIBLE)
                     views.setTextViewText(R.id.btn_page_action, "+1 آية")
@@ -185,7 +190,7 @@ object AlfajrWidgetsUpdater {
                     views.setTextViewText(R.id.tv_main_date, "المنبه اليومي")
                     views.setViewVisibility(R.id.tv_center_big, View.VISIBLE)
                     views.setTextViewText(R.id.tv_center_big, PrayerCalculator.formatHourMinute(settings.dailyAlarmHour, settings.dailyAlarmMinute, settings.use24HourFormat))
-                    views.setTextViewTextSize(R.id.tv_center_big, TypedValue.COMPLEX_UNIT_SP, 24f)
+                    views.setTextViewTextSize(R.id.tv_center_big, TypedValue.COMPLEX_UNIT_SP, 22f)
                     views.setTextColor(R.id.tv_center_big, textColorInt)
                     views.setViewVisibility(R.id.page_action_row, View.VISIBLE)
                     views.setTextViewText(R.id.btn_page_action, if (settings.dailyAlarmEnabled) "مفعّل ✓" else "متوقف")
@@ -197,9 +202,7 @@ object AlfajrWidgetsUpdater {
                     val nowElapsed = SystemClock.elapsedRealtime()
                     val base = if (settings.stopwatchRunning) {
                         if (settings.stopwatchBaseElapsed > 0L) settings.stopwatchBaseElapsed else nowElapsed
-                    } else {
-                        nowElapsed - settings.stopwatchPausedMillis
-                    }
+                    } else { nowElapsed - settings.stopwatchPausedMillis }
                     views.setViewVisibility(R.id.widget_chronometer, View.VISIBLE)
                     views.setTextColor(R.id.widget_chronometer, textColorInt)
                     views.setChronometer(R.id.widget_chronometer, base, "%s", settings.stopwatchRunning)
@@ -224,7 +227,7 @@ object AlfajrWidgetsUpdater {
                     views.setTextViewText(R.id.tv_main_date, settings.customCardTitle.ifBlank { "بطاقتي" })
                     views.setViewVisibility(R.id.tv_center_big, View.VISIBLE)
                     views.setTextViewText(R.id.tv_center_big, settings.customCardBody.ifBlank { "سبحان الله وبحمده" })
-                    views.setTextViewTextSize(R.id.tv_center_big, TypedValue.COMPLEX_UNIT_SP, 16f)
+                    views.setTextViewTextSize(R.id.tv_center_big, TypedValue.COMPLEX_UNIT_SP, 15f)
                     views.setTextColor(R.id.tv_center_big, textColorInt)
                     views.setViewVisibility(R.id.page_action_row, View.VISIBLE)
                     views.setTextViewText(R.id.btn_page_action, "تعديل")
@@ -235,7 +238,7 @@ object AlfajrWidgetsUpdater {
             mainIds.forEach { manager.updateAppWidget(it, views) }
         }
 
-        // Secondary standalone widgets
+        // Secondary widgets
         val prayersIds = manager.getAppWidgetIds(ComponentName(context, AlfajrPrayersWidgetProvider::class.java))
         if (prayersIds.isNotEmpty()) {
             val views = RemoteViews(context.packageName, R.layout.widget_alfajr_prayers)

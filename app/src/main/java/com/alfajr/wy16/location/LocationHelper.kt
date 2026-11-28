@@ -26,32 +26,17 @@ object LocationHelper {
     }
 
     @SuppressLint("MissingPermission")
-    private fun getBestLastKnown(manager: LocationManager): Location? {
-        return listOf(LocationManager.GPS_PROVIDER, LocationManager.PASSIVE_PROVIDER).mapNotNull { provider ->
-            runCatching { manager.getLastKnownLocation(provider) }.getOrNull()
-        }.maxByOrNull { it.time }
-    }
+    private fun getBestLastKnown(manager: LocationManager): Location? =
+        listOf(LocationManager.GPS_PROVIDER, LocationManager.PASSIVE_PROVIDER).mapNotNull { runCatching { manager.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time }
 
     @SuppressLint("MissingPermission")
-    private suspend fun requestSingleUpdate(manager: LocationManager): Location? =
-        suspendCancellableCoroutine { cont ->
-            if (!manager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-                cont.resume(null)
-                return@suspendCancellableCoroutine
-            }
-            val listener = object : LocationListener {
-                override fun onLocationChanged(location: Location) {
-                    manager.removeUpdates(this)
-                    if (cont.isActive) cont.resume(location)
-                }
-                override fun onProviderDisabled(provider: String) {
-                    manager.removeUpdates(this)
-                    if (cont.isActive) cont.resume(null)
-                }
-            }
-            runCatching {
-                manager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 0L, 0f, listener, Looper.getMainLooper())
-            }.onFailure { if (cont.isActive) cont.resume(null) }
-            cont.invokeOnCancellation { runCatching { manager.removeUpdates(listener) } }
+    private suspend fun requestSingleUpdate(manager: LocationManager): Location? = suspendCancellableCoroutine { cont ->
+        if (!manager.isProviderEnabled(LocationManager.GPS_PROVIDER)) { cont.resume(null); return@suspendCancellableCoroutine }
+        val listener = object : LocationListener {
+            override fun onLocationChanged(location: Location) { manager.removeUpdates(this); if (cont.isActive) cont.resume(location) }
+            override fun onProviderDisabled(provider: String) { manager.removeUpdates(this); if (cont.isActive) cont.resume(null) }
         }
+        runCatching { manager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 0L, 0f, listener, Looper.getMainLooper()) }.onFailure { if (cont.isActive) cont.resume(null) }
+        cont.invokeOnCancellation { runCatching { manager.removeUpdates(listener) } }
+    }
 }

@@ -63,37 +63,22 @@ fun ToolsScreen(
     var swDisplayMillis by remember { mutableLongStateOf(settings.stopwatchPausedMillis) }
 
     LaunchedEffect(settings.stopwatchRunning, settings.stopwatchBaseElapsed, settings.stopwatchPausedMillis) {
-        if (settings.stopwatchRunning) {
-            while (true) {
-                swDisplayMillis = (SystemClock.elapsedRealtime() - settings.stopwatchBaseElapsed).coerceAtLeast(0L)
-                delay(100L)
-            }
-        } else { swDisplayMillis = settings.stopwatchPausedMillis }
+        if (settings.stopwatchRunning) { while (true) { swDisplayMillis = (SystemClock.elapsedRealtime() - settings.stopwatchBaseElapsed).coerceAtLeast(0L); delay(100L) } }
+        else { swDisplayMillis = settings.stopwatchPausedMillis }
     }
     LaunchedEffect(Unit) { while (true) { nowTick = System.currentTimeMillis(); delay(1000L) } }
 
     val secondZone = remember(settings.secondCityZoneId) { runCatching { ZoneId.of(settings.secondCityZoneId) }.getOrElse { ZoneId.systemDefault() } }
-    val secondCityTimeText = remember(nowTick, secondZone, settings.use24HourFormat) {
-        PrayerCalculator.formatInstant(Instant.ofEpochMilli(nowTick), settings.use24HourFormat, secondZone)
-    }
+    val secondCityTimeText = remember(nowTick, secondZone, settings.use24HourFormat) { PrayerCalculator.formatInstant(Instant.ofEpochMilli(nowTick), settings.use24HourFormat, secondZone) }
     val swTotalSec = swDisplayMillis / 1000L
     val swFormatted = String.format(Locale.ENGLISH, "%02d:%02d:%02d.%d", swTotalSec / 3600L, (swTotalSec / 60L) % 60L, swTotalSec % 60L, (swDisplayMillis % 1000L) / 100L)
 
-    Column(
-        modifier = modifier.fillMaxSize().background(Color.Black).verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
+    Column(modifier = modifier.fillMaxSize().background(Color.Black).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("أدوات ساعة الفجر WY-16", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
         ToolCard("متابعة القرآن (Quran Bookmark)") {
-            Text(
-                text = "${settings.quranSurahIndex + 1}. سورة ${OfflineQuranSurahs.nameAt(settings.quranSurahIndex)}",
-                color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0xFF161B22)).clickable { showSurahMenu = true }.padding(12.dp)
-            )
+            Text("${settings.quranSurahIndex + 1}. سورة ${OfflineQuranSurahs.nameAt(settings.quranSurahIndex)}", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0xFF161B22)).clickable { showSurahMenu = true }.padding(12.dp))
             DropdownMenu(expanded = showSurahMenu, onDismissRequest = { showSurahMenu = false }) {
-                OfflineQuranSurahs.names.forEachIndexed { idx, name ->
-                    DropdownMenuItem(text = { Text("${idx + 1}. سورة $name") }, onClick = { showSurahMenu = false; onUpdateQuran(idx, 1) })
-                }
+                OfflineQuranSurahs.names.forEachIndexed { idx, name -> DropdownMenuItem(text = { Text("${idx + 1}. سورة $name") }, onClick = { showSurahMenu = false; onUpdateQuran(idx, 1) }) }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text("رقم الآية:", color = Color.White, fontSize = 14.sp)
@@ -126,9 +111,7 @@ fun ToolsScreen(
         ToolCard("ساعة الإيقاف (Stopwatch)") {
             Text(swFormatted, color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.ExtraBold, fontFamily = FontFamily.Monospace, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onToggleStopwatch, colors = ButtonDefaults.buttonColors(containerColor = if (settings.stopwatchRunning) Color(0xFFB45309) else Color(0xFF16A34A)), modifier = Modifier.weight(1f)) {
-                    Text(if (settings.stopwatchRunning) "إيقاف مؤقت" else "بدء", color = Color.White)
-                }
+                Button(onClick = onToggleStopwatch, colors = ButtonDefaults.buttonColors(containerColor = if (settings.stopwatchRunning) Color(0xFFB45309) else Color(0xFF16A34A)), modifier = Modifier.weight(1f)) { Text(if (settings.stopwatchRunning) "إيقاف مؤقت" else "بدء", color = Color.White) }
                 OutlinedButton(onClick = onResetStopwatch, modifier = Modifier.weight(1f)) { Text("تصفير", color = Color.White) }
             }
         }
@@ -136,9 +119,7 @@ fun ToolsScreen(
             Text("${settings.secondCityName}: $secondCityTimeText", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
             Text("تغيير المدينة الثانية (${settings.secondCityZoneId})", color = Color(0xFF38BDF8), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0xFF161B22)).clickable { showWorldCityMenu = true }.padding(12.dp))
             DropdownMenu(expanded = showWorldCityMenu, onDismissRequest = { showWorldCityMenu = false }) {
-                OfflineCities.all.forEach { city ->
-                    DropdownMenuItem(text = { Text("${city.name} (${city.zoneId})") }, onClick = { showWorldCityMenu = false; onSelectSecondCity(city) })
-                }
+                OfflineCities.all.forEach { city -> DropdownMenuItem(text = { Text("${city.name} (${city.zoneId})") }, onClick = { showWorldCityMenu = false; onSelectSecondCity(city) }) }
             }
         }
     }
@@ -147,8 +128,7 @@ fun ToolsScreen(
 @Composable
 private fun ToolCard(title: String, content: @Composable () -> Unit) {
     Column(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0xFF0A0D12)).border(1.dp, Color(0xFF1E2630), RoundedCornerShape(16.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(title, color = Color(0xFF38BDF8), fontSize = 14.sp, fontWeight = FontWeight.Bold)
-        content()
+        Text(title, color = Color(0xFF38BDF8), fontSize = 14.sp, fontWeight = FontWeight.Bold); content()
     }
 }
 

@@ -19,33 +19,21 @@ class QiblaCompassManager(context: Context) {
         val rotationSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
         val accelSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
         val magnetSensor = sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD)
-
         if (rotationSensor == null && (accelSensor == null || magnetSensor == null)) {
             trySend(CompassState(0f, SensorManager.SENSOR_STATUS_NO_CONTACT, hasCompassSensor = false))
-            awaitClose { }
-            return@callbackFlow
+            awaitClose { }; return@callbackFlow
         }
-
         val declination = GeomagneticField(latitude.toFloat(), longitude.toFloat(), 2200f, System.currentTimeMillis()).declination
-        var smoothedAzimuth = 0f
-        var initialized = false
-        val rotationMatrix = FloatArray(9)
-        val orientation = FloatArray(3)
-        val lastAccel = FloatArray(3)
-        val lastMagnet = FloatArray(3)
-        var hasAccel = false
-        var hasMagnet = false
-        var lastAccuracy = SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM
+        var smoothedAzimuth = 0f; var initialized = false
+        val rotationMatrix = FloatArray(9); val orientation = FloatArray(3)
+        val lastAccel = FloatArray(3); val lastMagnet = FloatArray(3)
+        var hasAccel = false; var hasMagnet = false; var lastAccuracy = SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM
 
         fun emitAzimuth(magneticDegrees: Float) {
             val trueNorth = ((magneticDegrees + declination) % 360f + 360f) % 360f
-            smoothedAzimuth = if (!initialized) {
-                initialized = true
-                trueNorth
-            } else {
+            smoothedAzimuth = if (!initialized) { initialized = true; trueNorth } else {
                 var diff = trueNorth - smoothedAzimuth
-                if (diff > 180f) diff -= 360f
-                if (diff < -180f) diff += 360f
+                if (diff > 180f) diff -= 360f; if (diff < -180f) diff += 360f
                 ((smoothedAzimuth + diff * 0.18f) % 360f + 360f) % 360f
             }
             trySend(CompassState(smoothedAzimuth, lastAccuracy, hasCompassSensor = true))
@@ -54,30 +42,18 @@ class QiblaCompassManager(context: Context) {
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent) {
                 when (event.sensor.type) {
-                    Sensor.TYPE_ROTATION_VECTOR -> {
-                        SensorManager.getRotationMatrixFromVector(rotationMatrix, event.values)
-                        SensorManager.getOrientation(rotationMatrix, orientation)
-                        emitAzimuth(Math.toDegrees(orientation[0].toDouble()).toFloat())
-                    }
+                    Sensor.TYPE_ROTATION_VECTOR -> { SensorManager.getRotationMatrixFromVector(rotationMatrix, event.values); SensorManager.getOrientation(rotationMatrix, orientation); emitAzimuth(Math.toDegrees(orientation[0].toDouble()).toFloat()) }
                     Sensor.TYPE_ACCELEROMETER -> { System.arraycopy(event.values, 0, lastAccel, 0, 3); hasAccel = true }
                     Sensor.TYPE_MAGNETIC_FIELD -> { System.arraycopy(event.values, 0, lastMagnet, 0, 3); hasMagnet = true }
                 }
-                if (rotationSensor == null && hasAccel && hasMagnet) {
-                    if (SensorManager.getRotationMatrix(rotationMatrix, null, lastAccel, lastMagnet)) {
-                        SensorManager.getOrientation(rotationMatrix, orientation)
-                        emitAzimuth(Math.toDegrees(orientation[0].toDouble()).toFloat())
-                    }
+                if (rotationSensor == null && hasAccel && hasMagnet && SensorManager.getRotationMatrix(rotationMatrix, null, lastAccel, lastMagnet)) {
+                    SensorManager.getOrientation(rotationMatrix, orientation); emitAzimuth(Math.toDegrees(orientation[0].toDouble()).toFloat())
                 }
             }
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) { lastAccuracy = accuracy }
         }
-
-        if (rotationSensor != null) {
-            sensorManager.registerListener(listener, rotationSensor, SensorManager.SENSOR_DELAY_UI)
-        } else {
-            sensorManager.registerListener(listener, accelSensor, SensorManager.SENSOR_DELAY_UI)
-            sensorManager.registerListener(listener, magnetSensor, SensorManager.SENSOR_DELAY_UI)
-        }
+        if (rotationSensor != null) sensorManager.registerListener(listener, rotationSensor, SensorManager.SENSOR_DELAY_UI)
+        else { sensorManager.registerListener(listener, accelSensor, SensorManager.SENSOR_DELAY_UI); sensorManager.registerListener(listener, magnetSensor, SensorManager.SENSOR_DELAY_UI) }
         awaitClose { sensorManager.unregisterListener(listener) }
     }
 }

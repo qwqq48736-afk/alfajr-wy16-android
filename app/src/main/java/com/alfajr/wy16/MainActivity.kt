@@ -60,7 +60,6 @@ import java.time.Instant
 import java.time.LocalDate
 
 class MainActivity : ComponentActivity() {
-
     companion object { const val EXTRA_OPEN_TAB = "extra_open_tab" }
     private val requestedTabState = mutableIntStateOf(0)
 
@@ -95,29 +94,20 @@ class MainActivity : ComponentActivity() {
                 scope.launch {
                     val hasLoc = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
                         ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-                    if (!hasLoc) {
-                        snackbarHostState.showSnackbar("يرجى منح صلاحية الموقع أو اختيار المدينة من القائمة")
-                        return@launch
-                    }
+                    if (!hasLoc) { snackbarHostState.showSnackbar("يرجى منح صلاحية الموقع أو اختيار المدينة من القائمة"); return@launch }
                     val resolved = LocationHelper.fetchCurrentLocationOffline(context)
-                    if (resolved != null) {
-                        repository.updateLocation(resolved.cityName, resolved.latitude, resolved.longitude)
-                        snackbarHostState.showSnackbar("تم تحديث الموقع بدون إنترنت: ${resolved.cityName}")
-                    } else {
-                        snackbarHostState.showSnackbar("لم يتم التقاط إشارة GPS")
-                    }
+                    if (resolved != null) { repository.updateLocation(resolved.cityName, resolved.latitude, resolved.longitude); snackbarHostState.showSnackbar("تم تحديث الموقع: ${resolved.cityName}") }
+                    else snackbarHostState.showSnackbar("لم يتم التقاط إشارة GPS")
                 }
             }
 
             val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
-                val ok = results[Manifest.permission.ACCESS_FINE_LOCATION] == true || results[Manifest.permission.ACCESS_COARSE_LOCATION] == true
-                if (ok && settings.useGpsLocation) refreshGpsOffline()
+                if ((results[Manifest.permission.ACCESS_FINE_LOCATION] == true || results[Manifest.permission.ACCESS_COARSE_LOCATION] == true) && settings.useGpsLocation) refreshGpsOffline()
             }
 
             LaunchedEffect(Unit) {
                 val needed = buildList {
-                    add(Manifest.permission.ACCESS_FINE_LOCATION)
-                    add(Manifest.permission.ACCESS_COARSE_LOCATION)
+                    add(Manifest.permission.ACCESS_FINE_LOCATION); add(Manifest.permission.ACCESS_COARSE_LOCATION)
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
                 }.filter { ContextCompat.checkSelfPermission(context, it) != PackageManager.PERMISSION_GRANTED }
                 if (needed.isNotEmpty()) permissionLauncher.launch(needed.toTypedArray())
@@ -134,9 +124,7 @@ class MainActivity : ComponentActivity() {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 MaterialTheme(colorScheme = darkScheme) {
                     Scaffold(
-                        modifier = Modifier.systemBarsPadding(),
-                        containerColor = Color.Black,
-                        snackbarHost = { SnackbarHost(snackbarHostState) },
+                        modifier = Modifier.systemBarsPadding(), containerColor = Color.Black, snackbarHost = { SnackbarHost(snackbarHostState) },
                         bottomBar = {
                             NavigationBar(containerColor = Color(0xFF090C10)) {
                                 NavigationBarItem(selected = selectedTab == 0, onClick = { selectedTab = 0 }, icon = { Icon(Icons.Rounded.Schedule, "الساعة") }, label = { Text("الساعة", fontSize = 10.sp) })
@@ -149,21 +137,16 @@ class MainActivity : ComponentActivity() {
                     ) { innerPadding ->
                         val tabModifier = Modifier.padding(innerPadding)
                         when (selectedTab) {
-                            0 -> WatchFaceScreen(
-                                settings = settings, schedule = schedule,
-                                onOpenQibla = { selectedTab = 1 }, onOpenDesign = { selectedTab = 3 }, onOpenSettings = { selectedTab = 4 },
-                                onToggleCalendar = { scope.launch { repository.toggleMainWidgetCalendar() } },
-                                modifier = tabModifier
-                            )
-                            1 -> QiblaScreen(settings = settings, qiblaDegrees = schedule.qiblaDegrees, modifier = tabModifier)
+                            0 -> WatchFaceScreen(settings, schedule, { selectedTab = 1 }, { selectedTab = 3 }, { selectedTab = 4 }, { scope.launch { repository.toggleMainWidgetCalendar() } }, tabModifier)
+                            1 -> QiblaScreen(settings, schedule.qiblaDegrees, tabModifier)
                             2 -> ToolsScreen(
-                                settings = settings,
-                                onUpdateQuran = { s, a -> scope.launch { repository.setQuranBookmark(s, a) } },
-                                onUpdateDailyAlarm = { en, h, m -> scope.launch { repository.setDailyAlarm(en, h, m) } },
-                                onToggleStopwatch = { scope.launch { repository.toggleStopwatch() } },
-                                onResetStopwatch = { scope.launch { repository.resetStopwatch() } },
-                                onSelectSecondCity = { city -> scope.launch { repository.selectSecondCity(city) } },
-                                modifier = tabModifier
+                                settings,
+                                { s, a -> scope.launch { repository.setQuranBookmark(s, a) } },
+                                { en, h, m -> scope.launch { repository.setDailyAlarm(en, h, m) } },
+                                { scope.launch { repository.toggleStopwatch() } },
+                                { scope.launch { repository.resetStopwatch() } },
+                                { city -> scope.launch { repository.selectSecondCity(city) } },
+                                tabModifier
                             )
                             3 -> DesignStudioScreen(
                                 settings = settings, schedule = schedule,
@@ -173,9 +156,13 @@ class MainActivity : ComponentActivity() {
                                 onSelectBezelColor = { scope.launch { repository.setBezelColor(it) } },
                                 onSelectTextColor = { scope.launch { repository.setTextColor(it) } },
                                 onSelectAccentColor = { scope.launch { repository.setAccentColor(it) } },
-                                onApplyPreset = { d, b, t, a, al -> scope.launch { repository.applyPreset(d, b, t, a, al) } },
+                                onApplyWidgetPreset = { d, b, t, a, al -> scope.launch { repository.applyWidgetPreset(d, b, t, a, al) } },
+                                onChangeDateSize = { scope.launch { repository.setDateFontSize(it) } },
+                                onChangeDateOffset = { scope.launch { repository.setDateOffset(it) } },
                                 onChangeClockSize = { scope.launch { repository.setClockFontSize(it) } },
                                 onChangeClockOffset = { scope.launch { repository.setClockVerticalOffset(it) } },
+                                onChangePrayerSize = { scope.launch { repository.setPrayerFontSize(it) } },
+                                onChangePrayerOffset = { scope.launch { repository.setPrayerOffset(it) } },
                                 onToggleTicks = { scope.launch { repository.setShowTicks(it) } },
                                 onToggleMarkers = { scope.launch { repository.setShowMarkers(it) } },
                                 onToggleCompassLabels = { scope.launch { repository.setShowCompassLabels(it) } },
@@ -185,22 +172,24 @@ class MainActivity : ComponentActivity() {
                                 onMovePage = { idx, d -> scope.launch { repository.movePage(idx, d) } },
                                 onTogglePageVisibility = { p -> scope.launch { repository.togglePageVisibility(p) } },
                                 onUpdateCustomText = { s, t, b -> scope.launch { repository.setCustomText(s, t, b) } },
+                                onSelectAppDialColor = { scope.launch { repository.setAppDialColor(it) } },
+                                onSelectAppBezelColor = { scope.launch { repository.setAppBezelColor(it) } },
+                                onSelectAppTextColor = { scope.launch { repository.setAppTextColor(it) } },
+                                onSelectAppAccentColor = { scope.launch { repository.setAppAccentColor(it) } },
+                                onApplyAppPreset = { d, b, t, a -> scope.launch { repository.applyAppPreset(d, b, t, a) } },
+                                onChangeAppClockSize = { scope.launch { repository.setAppClockFontSize(it) } },
+                                onToggleAppTicks = { scope.launch { repository.setAppShowTicks(it) } },
+                                onToggleAppMarkers = { scope.launch { repository.setAppShowMarkers(it) } },
                                 modifier = tabModifier
                             )
                             else -> SettingsScreen(
-                                settings = settings,
-                                onRefreshGps = { refreshGpsOffline() },
-                                onSelectCity = { city -> scope.launch { repository.selectOfflineCity(city) } },
-                                onToggleGps = { en -> scope.launch { repository.setUseGps(en); if (en) refreshGpsOffline() } },
-                                onSelectMethod = { scope.launch { repository.setCalculationMethod(it) } },
-                                onSelectMadhab = { scope.launch { repository.setMadhab(it) } },
-                                onChangeOffset = { t, m -> scope.launch { repository.setPrayerOffset(t, m) } },
-                                onChangeHijriOffset = { scope.launch { repository.setHijriOffset(it) } },
-                                onToggle24h = { scope.launch { repository.setUse24Hour(it) } },
-                                onToggleAlarms = { scope.launch { repository.setAlarmsEnabled(it) } },
-                                onTogglePrayerAlarm = { t, en -> scope.launch { repository.setPrayerAlarmEnabled(t, en) } },
-                                onToggleAlarmSound = { scope.launch { repository.setPlayAlarmSound(it) } },
-                                modifier = tabModifier
+                                settings, { refreshGpsOffline() }, { city -> scope.launch { repository.selectOfflineCity(city) } },
+                                { en -> scope.launch { repository.setUseGps(en); if (en) refreshGpsOffline() } },
+                                { scope.launch { repository.setCalculationMethod(it) } }, { scope.launch { repository.setMadhab(it) } },
+                                { t, m -> scope.launch { repository.setPrayerOffset(t, m) } }, { scope.launch { repository.setHijriOffset(it) } },
+                                { scope.launch { repository.setUse24Hour(it) } }, { scope.launch { repository.setAlarmsEnabled(it) } },
+                                { t, en -> scope.launch { repository.setPrayerAlarmEnabled(t, en) } }, { scope.launch { repository.setPlayAlarmSound(it) } },
+                                tabModifier
                             )
                         }
                     }

@@ -39,22 +39,34 @@ class SettingsRepository(private val context: Context) {
         val HIJRI_OFFSET = intPreferencesKey("hijri_offset")
         val USE_24H = booleanPreferencesKey("use_24h")
         val SHOW_HIJRI_WIDGET = booleanPreferencesKey("show_hijri_widget")
-        // Design studio keys
+        // Widget design
         val WIDGET_SHAPE = stringPreferencesKey("widget_shape")
         val BG_ALPHA_PCT = intPreferencesKey("bg_alpha_pct")
         val DIAL_COLOR = stringPreferencesKey("dial_color")
         val BEZEL_COLOR = stringPreferencesKey("bezel_color")
         val TEXT_COLOR = stringPreferencesKey("text_color")
         val ACCENT_COLOR = stringPreferencesKey("accent_color")
+        val DATE_FONT_SP = intPreferencesKey("date_font_sp")
+        val DATE_OFFSET_DP = intPreferencesKey("date_offset_dp")
         val CLOCK_FONT_SP = intPreferencesKey("clock_font_sp")
         val CLOCK_V_OFFSET = intPreferencesKey("clock_v_offset")
+        val PRAYER_FONT_SP = intPreferencesKey("prayer_font_sp")
+        val PRAYER_OFFSET_DP = intPreferencesKey("prayer_offset_dp")
         val SHOW_TICKS = booleanPreferencesKey("show_ticks")
         val SHOW_MARKERS = booleanPreferencesKey("show_markers")
         val SHOW_COMPASS_LBL = booleanPreferencesKey("show_compass_lbl")
         val SHOW_NAV_ARROWS = booleanPreferencesKey("show_nav_arrows")
         val SHOW_DATE_MAIN = booleanPreferencesKey("show_date_main")
         val SHOW_NEXT_MAIN = booleanPreferencesKey("show_next_main")
-        // Page ordering & state
+        // App watch design (independent!)
+        val APP_DIAL_COLOR = stringPreferencesKey("app_dial_color")
+        val APP_BEZEL_COLOR = stringPreferencesKey("app_bezel_color")
+        val APP_TEXT_COLOR = stringPreferencesKey("app_text_color")
+        val APP_ACCENT_COLOR = stringPreferencesKey("app_accent_color")
+        val APP_CLOCK_FONT_SP = intPreferencesKey("app_clock_font_sp")
+        val APP_SHOW_TICKS = booleanPreferencesKey("app_show_ticks")
+        val APP_SHOW_MARKERS = booleanPreferencesKey("app_show_markers")
+        // Pages
         val PAGE_ORDER = stringPreferencesKey("page_order")
         val HIDDEN_PAGES = stringPreferencesKey("hidden_pages")
         val ACTIVE_PAGE_IDX = intPreferencesKey("active_page_idx")
@@ -90,12 +102,8 @@ class SettingsRepository(private val context: Context) {
             latitude = prefs[Keys.LATITUDE] ?: 15.6621,
             longitude = prefs[Keys.LONGITUDE] ?: 43.9341,
             useGpsLocation = prefs[Keys.USE_GPS] ?: false,
-            calculationMethod = prefs[Keys.CALC_METHOD]?.let {
-                runCatching { CalculationMethodOption.valueOf(it) }.getOrNull()
-            } ?: CalculationMethodOption.UMM_AL_QURA,
-            madhab = prefs[Keys.MADHAB]?.let {
-                runCatching { MadhabOption.valueOf(it) }.getOrNull()
-            } ?: MadhabOption.SHAFI,
+            calculationMethod = prefs[Keys.CALC_METHOD]?.let { runCatching { CalculationMethodOption.valueOf(it) }.getOrNull() } ?: CalculationMethodOption.UMM_AL_QURA,
+            madhab = prefs[Keys.MADHAB]?.let { runCatching { MadhabOption.valueOf(it) }.getOrNull() } ?: MadhabOption.SHAFI,
             fajrOffset = prefs[Keys.FAJR_OFFSET] ?: 0,
             sunriseOffset = prefs[Keys.SUNRISE_OFFSET] ?: 0,
             dhuhrOffset = prefs[Keys.DHUHR_OFFSET] ?: 0,
@@ -105,22 +113,31 @@ class SettingsRepository(private val context: Context) {
             hijriOffsetDays = prefs[Keys.HIJRI_OFFSET] ?: 0,
             use24HourFormat = prefs[Keys.USE_24H] ?: false,
             showHijriInMainWidget = prefs[Keys.SHOW_HIJRI_WIDGET] ?: true,
-            widgetShape = prefs[Keys.WIDGET_SHAPE]?.let {
-                runCatching { WidgetShapeOption.valueOf(it) }.getOrNull()
-            } ?: WidgetShapeOption.CIRCLE,
+            widgetShape = prefs[Keys.WIDGET_SHAPE]?.let { runCatching { WidgetShapeOption.valueOf(it) }.getOrNull() } ?: WidgetShapeOption.CIRCLE,
             widgetBgAlphaPercent = prefs[Keys.BG_ALPHA_PCT] ?: 100,
             dialColorHex = prefs[Keys.DIAL_COLOR] ?: "#050608",
             bezelColorHex = prefs[Keys.BEZEL_COLOR] ?: "#343D4A",
             textColorHex = prefs[Keys.TEXT_COLOR] ?: "#FFFFFF",
             accentColorHex = prefs[Keys.ACCENT_COLOR] ?: "#EF4444",
-            clockFontSizeSp = prefs[Keys.CLOCK_FONT_SP] ?: 34,
+            dateFontSizeSp = prefs[Keys.DATE_FONT_SP] ?: 11,
+            dateOffsetDp = prefs[Keys.DATE_OFFSET_DP] ?: 0,
+            clockFontSizeSp = prefs[Keys.CLOCK_FONT_SP] ?: 32,
             clockVerticalOffsetDp = prefs[Keys.CLOCK_V_OFFSET] ?: 0,
+            prayerFontSizeSp = prefs[Keys.PRAYER_FONT_SP] ?: 12,
+            prayerOffsetDp = prefs[Keys.PRAYER_OFFSET_DP] ?: 0,
             showBezelTicks = prefs[Keys.SHOW_TICKS] ?: true,
             showBezelMarkers = prefs[Keys.SHOW_MARKERS] ?: true,
             showCompassLabels = prefs[Keys.SHOW_COMPASS_LBL] ?: true,
             showWidgetNavArrows = prefs[Keys.SHOW_NAV_ARROWS] ?: true,
             showDateOnMain = prefs[Keys.SHOW_DATE_MAIN] ?: true,
             showNextOnMain = prefs[Keys.SHOW_NEXT_MAIN] ?: true,
+            appDialColorHex = prefs[Keys.APP_DIAL_COLOR] ?: "#050608",
+            appBezelColorHex = prefs[Keys.APP_BEZEL_COLOR] ?: "#343D4A",
+            appTextColorHex = prefs[Keys.APP_TEXT_COLOR] ?: "#FFFFFF",
+            appAccentColorHex = prefs[Keys.APP_ACCENT_COLOR] ?: "#EF4444",
+            appClockFontSizeSp = prefs[Keys.APP_CLOCK_FONT_SP] ?: 46,
+            appShowTicks = prefs[Keys.APP_SHOW_TICKS] ?: true,
+            appShowMarkers = prefs[Keys.APP_SHOW_MARKERS] ?: true,
             pageOrderCsv = prefs[Keys.PAGE_ORDER] ?: WidgetPage.DEFAULT_ORDER_CSV,
             hiddenPagesCsv = prefs[Keys.HIDDEN_PAGES] ?: "",
             activeWidgetPageIndex = prefs[Keys.ACTIVE_PAGE_IDX] ?: 0,
@@ -149,30 +166,9 @@ class SettingsRepository(private val context: Context) {
         )
     }
 
-    suspend fun updateLocation(cityName: String, lat: Double, lon: Double) {
-        context.dataStore.edit {
-            it[Keys.CITY_NAME] = cityName
-            it[Keys.LATITUDE] = lat
-            it[Keys.LONGITUDE] = lon
-        }
-    }
-
-    suspend fun selectOfflineCity(city: OfflineCity) {
-        context.dataStore.edit {
-            it[Keys.CITY_NAME] = city.name
-            it[Keys.LATITUDE] = city.latitude
-            it[Keys.LONGITUDE] = city.longitude
-            it[Keys.USE_GPS] = false
-        }
-    }
-
-    suspend fun selectSecondCity(city: OfflineCity) {
-        context.dataStore.edit {
-            it[Keys.SECOND_CITY_NAME] = city.name
-            it[Keys.SECOND_CITY_ZONE] = city.zoneId
-        }
-    }
-
+    suspend fun updateLocation(cityName: String, lat: Double, lon: Double) { context.dataStore.edit { it[Keys.CITY_NAME] = cityName; it[Keys.LATITUDE] = lat; it[Keys.LONGITUDE] = lon } }
+    suspend fun selectOfflineCity(city: OfflineCity) { context.dataStore.edit { it[Keys.CITY_NAME] = city.name; it[Keys.LATITUDE] = city.latitude; it[Keys.LONGITUDE] = city.longitude; it[Keys.USE_GPS] = false } }
+    suspend fun selectSecondCity(city: OfflineCity) { context.dataStore.edit { it[Keys.SECOND_CITY_NAME] = city.name; it[Keys.SECOND_CITY_ZONE] = city.zoneId } }
     suspend fun setUseGps(enabled: Boolean) { context.dataStore.edit { it[Keys.USE_GPS] = enabled } }
     suspend fun setCalculationMethod(method: CalculationMethodOption) { context.dataStore.edit { it[Keys.CALC_METHOD] = method.name } }
     suspend fun setMadhab(madhab: MadhabOption) { context.dataStore.edit { it[Keys.MADHAB] = madhab.name } }
@@ -195,15 +191,19 @@ class SettingsRepository(private val context: Context) {
     suspend fun setUse24Hour(use24h: Boolean) { context.dataStore.edit { it[Keys.USE_24H] = use24h } }
     suspend fun toggleMainWidgetCalendar() { context.dataStore.edit { it[Keys.SHOW_HIJRI_WIDGET] = !(it[Keys.SHOW_HIJRI_WIDGET] ?: true) } }
 
-    // Design Studio setters
+    // Widget Design setters
     suspend fun setWidgetShape(shape: WidgetShapeOption) { context.dataStore.edit { it[Keys.WIDGET_SHAPE] = shape.name } }
     suspend fun setWidgetBgAlpha(percent: Int) { context.dataStore.edit { it[Keys.BG_ALPHA_PCT] = percent.coerceIn(0, 100) } }
     suspend fun setDialColor(hex: String) { context.dataStore.edit { it[Keys.DIAL_COLOR] = hex } }
     suspend fun setBezelColor(hex: String) { context.dataStore.edit { it[Keys.BEZEL_COLOR] = hex } }
     suspend fun setTextColor(hex: String) { context.dataStore.edit { it[Keys.TEXT_COLOR] = hex } }
     suspend fun setAccentColor(hex: String) { context.dataStore.edit { it[Keys.ACCENT_COLOR] = hex } }
-    suspend fun setClockFontSize(sp: Int) { context.dataStore.edit { it[Keys.CLOCK_FONT_SP] = sp.coerceIn(22, 48) } }
+    suspend fun setDateFontSize(sp: Int) { context.dataStore.edit { it[Keys.DATE_FONT_SP] = sp.coerceIn(8, 16) } }
+    suspend fun setDateOffset(dp: Int) { context.dataStore.edit { it[Keys.DATE_OFFSET_DP] = dp.coerceIn(-12, 24) } }
+    suspend fun setClockFontSize(sp: Int) { context.dataStore.edit { it[Keys.CLOCK_FONT_SP] = sp.coerceIn(22, 46) } }
     suspend fun setClockVerticalOffset(dp: Int) { context.dataStore.edit { it[Keys.CLOCK_V_OFFSET] = dp.coerceIn(-24, 24) } }
+    suspend fun setPrayerFontSize(sp: Int) { context.dataStore.edit { it[Keys.PRAYER_FONT_SP] = sp.coerceIn(9, 18) } }
+    suspend fun setPrayerOffset(dp: Int) { context.dataStore.edit { it[Keys.PRAYER_OFFSET_DP] = dp.coerceIn(-12, 24) } }
     suspend fun setShowTicks(v: Boolean) { context.dataStore.edit { it[Keys.SHOW_TICKS] = v } }
     suspend fun setShowMarkers(v: Boolean) { context.dataStore.edit { it[Keys.SHOW_MARKERS] = v } }
     suspend fun setShowCompassLabels(v: Boolean) { context.dataStore.edit { it[Keys.SHOW_COMPASS_LBL] = v } }
@@ -211,13 +211,24 @@ class SettingsRepository(private val context: Context) {
     suspend fun setShowDateOnMain(v: Boolean) { context.dataStore.edit { it[Keys.SHOW_DATE_MAIN] = v } }
     suspend fun setShowNextOnMain(v: Boolean) { context.dataStore.edit { it[Keys.SHOW_NEXT_MAIN] = v } }
 
-    suspend fun applyPreset(dial: String, bezel: String, text: String, accent: String, alpha: Int) {
+    suspend fun applyWidgetPreset(dial: String, bezel: String, text: String, accent: String, alpha: Int) {
         context.dataStore.edit {
-            it[Keys.DIAL_COLOR] = dial
-            it[Keys.BEZEL_COLOR] = bezel
-            it[Keys.TEXT_COLOR] = text
-            it[Keys.ACCENT_COLOR] = accent
-            it[Keys.BG_ALPHA_PCT] = alpha
+            it[Keys.DIAL_COLOR] = dial; it[Keys.BEZEL_COLOR] = bezel; it[Keys.TEXT_COLOR] = text; it[Keys.ACCENT_COLOR] = accent; it[Keys.BG_ALPHA_PCT] = alpha
+        }
+    }
+
+    // Independent App Watch Design setters
+    suspend fun setAppDialColor(hex: String) { context.dataStore.edit { it[Keys.APP_DIAL_COLOR] = hex } }
+    suspend fun setAppBezelColor(hex: String) { context.dataStore.edit { it[Keys.APP_BEZEL_COLOR] = hex } }
+    suspend fun setAppTextColor(hex: String) { context.dataStore.edit { it[Keys.APP_TEXT_COLOR] = hex } }
+    suspend fun setAppAccentColor(hex: String) { context.dataStore.edit { it[Keys.APP_ACCENT_COLOR] = hex } }
+    suspend fun setAppClockFontSize(sp: Int) { context.dataStore.edit { it[Keys.APP_CLOCK_FONT_SP] = sp.coerceIn(32, 56) } }
+    suspend fun setAppShowTicks(v: Boolean) { context.dataStore.edit { it[Keys.APP_SHOW_TICKS] = v } }
+    suspend fun setAppShowMarkers(v: Boolean) { context.dataStore.edit { it[Keys.APP_SHOW_MARKERS] = v } }
+
+    suspend fun applyAppPreset(dial: String, bezel: String, text: String, accent: String) {
+        context.dataStore.edit {
+            it[Keys.APP_DIAL_COLOR] = dial; it[Keys.APP_BEZEL_COLOR] = bezel; it[Keys.APP_TEXT_COLOR] = text; it[Keys.APP_ACCENT_COLOR] = accent
         }
     }
 
@@ -229,25 +240,15 @@ class SettingsRepository(private val context: Context) {
         if (index !in list.indices || target !in list.indices) return
         val item = list.removeAt(index)
         list.add(target, item)
-        context.dataStore.edit {
-            it[Keys.PAGE_ORDER] = list.joinToString(",") { p -> p.id }
-            it[Keys.ACTIVE_PAGE_IDX] = 0
-        }
+        context.dataStore.edit { it[Keys.PAGE_ORDER] = list.joinToString(",") { p -> p.id }; it[Keys.ACTIVE_PAGE_IDX] = 0 }
     }
 
     suspend fun togglePageVisibility(page: WidgetPage) {
         val current = settingsFlow.first()
         val hidden = current.hiddenPageSet().toMutableSet()
-        if (page.id in hidden) {
-            hidden.remove(page.id)
-        } else {
-            if (current.activeWidgetPages().size <= 1) return
-            hidden.add(page.id)
-        }
-        context.dataStore.edit {
-            it[Keys.HIDDEN_PAGES] = hidden.joinToString(",")
-            it[Keys.ACTIVE_PAGE_IDX] = 0
-        }
+        if (page.id in hidden) hidden.remove(page.id)
+        else { if (current.activeWidgetPages().size <= 1) return; hidden.add(page.id) }
+        context.dataStore.edit { it[Keys.HIDDEN_PAGES] = hidden.joinToString(","); it[Keys.ACTIVE_PAGE_IDX] = 0 }
     }
 
     suspend fun stepActiveWidgetPage(delta: Int) {
@@ -257,32 +258,11 @@ class SettingsRepository(private val context: Context) {
         context.dataStore.edit { it[Keys.ACTIVE_PAGE_IDX] = next }
     }
 
-    suspend fun cycleWidgetPrayerIndex() {
-        context.dataStore.edit { it[Keys.WIDGET_PRAYER_INDEX] = ((it[Keys.WIDGET_PRAYER_INDEX] ?: 0) + 1) % 6 }
-    }
-
-    suspend fun setQuranBookmark(surahIndex: Int, ayahNumber: Int) {
-        context.dataStore.edit {
-            it[Keys.QURAN_SURAH_INDEX] = surahIndex.coerceIn(0, 113)
-            it[Keys.QURAN_AYAH] = ayahNumber.coerceIn(1, 286)
-        }
-    }
-
-    suspend fun incrementQuranAyah() {
-        context.dataStore.edit { it[Keys.QURAN_AYAH] = ((it[Keys.QURAN_AYAH] ?: 1) + 1).coerceAtMost(286) }
-    }
-
-    suspend fun setDailyAlarm(enabled: Boolean, hour: Int, minute: Int) {
-        context.dataStore.edit {
-            it[Keys.DAILY_ALARM_ENABLED] = enabled
-            it[Keys.DAILY_ALARM_HOUR] = ((hour % 24) + 24) % 24
-            it[Keys.DAILY_ALARM_MINUTE] = ((minute % 60) + 60) % 60
-        }
-    }
-
-    suspend fun toggleDailyAlarmEnabled() {
-        context.dataStore.edit { it[Keys.DAILY_ALARM_ENABLED] = !(it[Keys.DAILY_ALARM_ENABLED] ?: false) }
-    }
+    suspend fun cycleWidgetPrayerIndex() { context.dataStore.edit { it[Keys.WIDGET_PRAYER_INDEX] = ((it[Keys.WIDGET_PRAYER_INDEX] ?: 0) + 1) % 6 } }
+    suspend fun setQuranBookmark(surahIndex: Int, ayahNumber: Int) { context.dataStore.edit { it[Keys.QURAN_SURAH_INDEX] = surahIndex.coerceIn(0, 113); it[Keys.QURAN_AYAH] = ayahNumber.coerceIn(1, 286) } }
+    suspend fun incrementQuranAyah() { context.dataStore.edit { it[Keys.QURAN_AYAH] = ((it[Keys.QURAN_AYAH] ?: 1) + 1).coerceAtMost(286) } }
+    suspend fun setDailyAlarm(enabled: Boolean, hour: Int, minute: Int) { context.dataStore.edit { it[Keys.DAILY_ALARM_ENABLED] = enabled; it[Keys.DAILY_ALARM_HOUR] = ((hour % 24) + 24) % 24; it[Keys.DAILY_ALARM_MINUTE] = ((minute % 60) + 60) % 60 } }
+    suspend fun toggleDailyAlarmEnabled() { context.dataStore.edit { it[Keys.DAILY_ALARM_ENABLED] = !(it[Keys.DAILY_ALARM_ENABLED] ?: false) } }
 
     suspend fun toggleStopwatch() {
         val nowElapsed = SystemClock.elapsedRealtime()
@@ -290,37 +270,18 @@ class SettingsRepository(private val context: Context) {
             val running = prefs[Keys.SW_RUNNING] ?: false
             val paused = prefs[Keys.SW_PAUSED] ?: 0L
             val base = prefs[Keys.SW_BASE] ?: nowElapsed
-            if (running) {
-                prefs[Keys.SW_RUNNING] = false
-                prefs[Keys.SW_PAUSED] = (nowElapsed - base).coerceAtLeast(0L)
-            } else {
-                prefs[Keys.SW_RUNNING] = true
-                prefs[Keys.SW_BASE] = nowElapsed - paused
-            }
+            if (running) { prefs[Keys.SW_RUNNING] = false; prefs[Keys.SW_PAUSED] = (nowElapsed - base).coerceAtLeast(0L) }
+            else { prefs[Keys.SW_RUNNING] = true; prefs[Keys.SW_BASE] = nowElapsed - paused }
         }
     }
 
     suspend fun resetStopwatch() {
         val nowElapsed = SystemClock.elapsedRealtime()
-        context.dataStore.edit {
-            it[Keys.SW_RUNNING] = false
-            it[Keys.SW_BASE] = nowElapsed
-            it[Keys.SW_PAUSED] = 0L
-        }
+        context.dataStore.edit { it[Keys.SW_RUNNING] = false; it[Keys.SW_BASE] = nowElapsed; it[Keys.SW_PAUSED] = 0L }
     }
 
-    suspend fun toggleLanguage() {
-        context.dataStore.edit { it[Keys.IS_ENGLISH] = !(it[Keys.IS_ENGLISH] ?: false) }
-    }
-
-    suspend fun setCustomText(signature: String, cardTitle: String, cardBody: String) {
-        context.dataStore.edit {
-            it[Keys.CUSTOM_SIG] = signature
-            it[Keys.CUSTOM_TITLE] = cardTitle
-            it[Keys.CUSTOM_BODY] = cardBody
-        }
-    }
-
+    suspend fun toggleLanguage() { context.dataStore.edit { it[Keys.IS_ENGLISH] = !(it[Keys.IS_ENGLISH] ?: false) } }
+    suspend fun setCustomText(signature: String, cardTitle: String, cardBody: String) { context.dataStore.edit { it[Keys.CUSTOM_SIG] = signature; it[Keys.CUSTOM_TITLE] = cardTitle; it[Keys.CUSTOM_BODY] = cardBody } }
     suspend fun setAlarmsEnabled(enabled: Boolean) { context.dataStore.edit { it[Keys.ALARMS_ENABLED] = enabled } }
     suspend fun setPrayerAlarmEnabled(type: PrayerType, enabled: Boolean) {
         context.dataStore.edit { prefs ->

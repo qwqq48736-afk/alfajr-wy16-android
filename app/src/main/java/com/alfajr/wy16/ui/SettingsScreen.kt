@@ -71,51 +71,28 @@ fun SettingsScreen(
     var showMethodMenu by remember { mutableStateOf(false) }
     var showMadhabMenu by remember { mutableStateOf(false) }
 
-    Column(
-        modifier = modifier.fillMaxSize().background(Color.Black).verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
+    Column(modifier = modifier.fillMaxSize().background(Color.Black).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("إعدادات المواقيت والمدينة", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-
         SectionCard("المدينة والموقع الجغرافي (بدون إنترنت)") {
             Text("المدينة الحالية: ${settings.cityName}", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             Text(String.format(Locale.ENGLISH, "خط العرض: %.4f  •  خط الطول: %.4f", settings.latitude, settings.longitude), color = Color(0xFF94A3B8), fontSize = 12.sp)
-            Text(
-                text = settings.cityName, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0xFF161B22)).clickable { showCityMenu = true }.padding(12.dp)
-            )
+            Text(settings.cityName, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0xFF161B22)).clickable { showCityMenu = true }.padding(12.dp))
             DropdownMenu(expanded = showCityMenu, onDismissRequest = { showCityMenu = false }) {
-                OfflineCities.all.forEach { city ->
-                    DropdownMenuItem(text = { Text(city.name) }, onClick = { showCityMenu = false; onSelectCity(city) })
-                }
+                OfflineCities.all.forEach { city -> DropdownMenuItem(text = { Text(city.name) }, onClick = { showCityMenu = false; onSelectCity(city) }) }
             }
             SwitchRow("تحديث الموقع عبر GPS بدون إنترنت", settings.useGpsLocation, onToggleGps)
-            Button(onClick = onRefreshGps, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1D4ED8)), modifier = Modifier.fillMaxWidth()) {
-                Text("التقاط الموقع الآن عبر أقمار GPS", color = Color.White, fontSize = 12.sp)
-            }
+            Button(onClick = onRefreshGps, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1D4ED8)), modifier = Modifier.fillMaxWidth()) { Text("التقاط الموقع الآن عبر أقمار GPS", color = Color.White, fontSize = 12.sp) }
         }
-
         SectionCard("طريقة حساب مواقيت الصلاة") {
-            Text(
-                text = settings.calculationMethod.arabicName, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0xFF161B22)).clickable { showMethodMenu = true }.padding(12.dp)
-            )
+            Text(settings.calculationMethod.arabicName, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0xFF161B22)).clickable { showMethodMenu = true }.padding(12.dp))
             DropdownMenu(expanded = showMethodMenu, onDismissRequest = { showMethodMenu = false }) {
-                CalculationMethodOption.entries.forEach { option ->
-                    DropdownMenuItem(text = { Text(option.arabicName) }, onClick = { showMethodMenu = false; onSelectMethod(option) })
-                }
+                CalculationMethodOption.entries.forEach { option -> DropdownMenuItem(text = { Text(option.arabicName) }, onClick = { showMethodMenu = false; onSelectMethod(option) }) }
             }
-            Text(
-                text = settings.madhab.arabicName, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0xFF161B22)).clickable { showMadhabMenu = true }.padding(12.dp)
-            )
+            Text(settings.madhab.arabicName, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0xFF161B22)).clickable { showMadhabMenu = true }.padding(12.dp))
             DropdownMenu(expanded = showMadhabMenu, onDismissRequest = { showMadhabMenu = false }) {
-                MadhabOption.entries.forEach { option ->
-                    DropdownMenuItem(text = { Text(option.arabicName) }, onClick = { showMadhabMenu = false; onSelectMadhab(option) })
-                }
+                MadhabOption.entries.forEach { option -> DropdownMenuItem(text = { Text(option.arabicName) }, onClick = { showMadhabMenu = false; onSelectMadhab(option) }) }
             }
         }
-
         SectionCard("تعديل أوقات الصلاة بالدقائق (-30 إلى +30)") {
             PrayerType.entries.forEach { type ->
                 val offset = settings.offsetFor(type)
@@ -129,7 +106,6 @@ fun SettingsScreen(
                 }
             }
         }
-
         SectionCard("التاريخ الهجري وتنسيق الساعة") {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text("تعديل التاريخ الهجري بالأيام", color = Color.White, fontSize = 14.sp)
@@ -141,23 +117,16 @@ fun SettingsScreen(
             }
             SwitchRow("نظام 24 ساعة", settings.use24HourFormat, onToggle24h)
         }
-
         SectionCard("تنبيهات الأذان والصلوات") {
             SwitchRow("تفعيل تنبيهات الأذان", settings.alarmsEnabled, onToggleAlarms)
             SwitchRow("تشغيل صوت الإشعار", settings.playAlarmSound, onToggleAlarmSound)
             HorizontalDivider(color = Color(0xFF1E2630))
-            PrayerType.entries.filter { it.isObligatory }.forEach { type ->
-                SwitchRow("تنبيه صلاة ${type.arabicName}", settings.isAlarmEnabledFor(type)) { onTogglePrayerAlarm(type, it) }
-            }
+            PrayerType.entries.filter { it.isObligatory }.forEach { type -> SwitchRow("تنبيه صلاة ${type.arabicName}", settings.isAlarmEnabledFor(type)) { onTogglePrayerAlarm(type, it) } }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !exactAlarmsAllowed) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Button(
-                    onClick = {
-                        runCatching { context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}"))) }
-                            .onFailure { context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)) }
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB45309)),
-                    modifier = Modifier.fillMaxWidth()
+                    onClick = { runCatching { context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}"))) }.onFailure { context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)) } },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB45309)), modifier = Modifier.fillMaxWidth()
                 ) { Text("السماح بالمنبهات الدقيقة (Android 15)", color = Color.White, fontSize = 12.sp) }
             }
         }
@@ -167,16 +136,14 @@ fun SettingsScreen(
 @Composable
 private fun SectionCard(title: String, content: @Composable () -> Unit) {
     Column(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0xFF0A0D12)).border(1.dp, Color(0xFF1E2630), RoundedCornerShape(16.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(title, color = Color(0xFF38BDF8), fontSize = 14.sp, fontWeight = FontWeight.Bold)
-        content()
+        Text(title, color = Color(0xFF38BDF8), fontSize = 14.sp, fontWeight = FontWeight.Bold); content()
     }
 }
 
 @Composable
 private fun SwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        Text(label, color = Color.White, fontSize = 14.sp, modifier = Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        Text(label, color = Color.White, fontSize = 14.sp, modifier = Modifier.weight(1f)); Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
 

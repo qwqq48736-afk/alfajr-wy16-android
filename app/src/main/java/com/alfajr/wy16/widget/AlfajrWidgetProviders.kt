@@ -16,10 +16,7 @@ abstract class BaseAlfajrWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
-            runCatching {
-                val settings = SettingsRepository(context).settingsFlow.first()
-                AlfajrWidgetsUpdater.updateAll(context, settings)
-            }
+            runCatching { AlfajrWidgetsUpdater.updateAll(context, SettingsRepository(context).settingsFlow.first()) }
             pendingResult.finish()
         }
     }
@@ -77,11 +74,7 @@ class AlfajrPrayersWidgetProvider : BaseAlfajrWidgetProvider() {
         if (intent.action == AlfajrWidgetsUpdater.ACTION_NEXT_PRAYER_PAGE) {
             val pendingResult = goAsync()
             CoroutineScope(Dispatchers.IO).launch {
-                runCatching {
-                    val repo = SettingsRepository(context)
-                    repo.cycleWidgetPrayerIndex()
-                    AlfajrWidgetsUpdater.updateAll(context, repo.settingsFlow.first())
-                }
+                runCatching { val repo = SettingsRepository(context); repo.cycleWidgetPrayerIndex(); AlfajrWidgetsUpdater.updateAll(context, repo.settingsFlow.first()) }
                 pendingResult.finish()
             }
         }
@@ -94,11 +87,7 @@ class AlfajrQuranWidgetProvider : BaseAlfajrWidgetProvider() {
         if (intent.action == AlfajrWidgetsUpdater.ACTION_QURAN_PLUS_AYAH) {
             val pendingResult = goAsync()
             CoroutineScope(Dispatchers.IO).launch {
-                runCatching {
-                    val repo = SettingsRepository(context)
-                    repo.incrementQuranAyah()
-                    AlfajrWidgetsUpdater.updateAll(context, repo.settingsFlow.first())
-                }
+                runCatching { val repo = SettingsRepository(context); repo.incrementQuranAyah(); AlfajrWidgetsUpdater.updateAll(context, repo.settingsFlow.first()) }
                 pendingResult.finish()
             }
         }

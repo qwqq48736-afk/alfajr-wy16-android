@@ -14,11 +14,7 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
-            runCatching {
-                val settings = SettingsRepository(context).settingsFlow.first()
-                PrayerAlarmScheduler.scheduleUpcomingPrayers(context, settings)
-                AlfajrWidgetsUpdater.updateAll(context, settings)
-            }
+            runCatching { val s = SettingsRepository(context).settingsFlow.first(); PrayerAlarmScheduler.scheduleUpcomingPrayers(context, s); AlfajrWidgetsUpdater.updateAll(context, s) }
             pendingResult.finish()
         }
     }
